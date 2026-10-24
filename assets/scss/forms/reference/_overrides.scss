@@ -1,0 +1,44 @@
+@use 'base/scope';
+@use 'tokens' as *;
+
+// Form-specific rules from the reference's final shared overrides layer.
+@include scope.within {
+    .inquiry-summary-header h2, .support-form-section > h2, .support-detail-column > h2 {
+        font-size: var(--font-size-subheading);
+        line-height: var(--line-height-heading);
+    }
+    .cart-product h3 {
+        font-family: $font-heading;
+        font-size: var(--font-size-subheading);
+        font-weight: 700;
+        line-height: var(--line-height-heading);
+        letter-spacing: normal;
+    }
+    .support-field label, .support-field-label, .support-appointment-card legend {
+        font-size: var(--font-size-label);
+        font-weight: 600;
+        line-height: var(--line-height-compact);
+    }
+    .support-category-detail input {
+        height: var(--form-control-height) !important;
+        min-height: var(--form-control-height) !important;
+        padding: 0 var(--space-4) !important;
+        font-size: var(--font-size-body) !important;
+    }
+    .field, .support-field { gap: var(--space-2); margin-bottom: var(--space-5); }
+    .form-columns { gap: var(--space-12); }
+    .form-grid-2, .support-two-fields { gap: var(--space-6); }
+    .support-inquiry-panel { gap: var(--space-8); padding: var(--space-6); }
+    .support-details-columns, .support-appointment-grid { gap: var(--space-12); }
+    .support-appointment-grid { @media(max-width:820px) { grid-template-columns: 1fr; } }
+    .inquiry-summary-header { @media(max-width:820px) { grid-template-columns: 48px minmax(0,1fr); } }
+    .support-field-panel { padding: var(--space-6); }
+    .quantity button, .support-category-option, .support-consent { min-height: var(--touch-target); }
+    .support-category-detail { @media(max-width:560px) { padding-left: 28px; } }
+    .support-form-actions { @media(max-width:560px) { align-items: flex-start; flex-direction: column; } }
+    .support-form-actions > button { @media(max-width:560px) { align-self: flex-end; } }
+    .form-columns, .form-grid-2, .support-inquiry-panel, .support-details-columns, .support-two-fields, .support-appointment-grid {
+        @media(max-width:760px) { grid-template-columns: 1fr; gap: var(--space-6); }
+    }
+    .inquiry-form > .section-heading label { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+}

@@ -1,0 +1,129 @@
+@use 'forms/reference/tokens';
+@use 'forms/reference/base/host-reset';
+@use 'forms/reference/base/reset';
+@use 'forms/reference/base/globals';
+@use 'forms/reference/components/buttons';
+@use 'forms/reference/components/forms';
+@use 'forms/reference/components/placeholders';
+@use 'forms/reference/pages/inquiry';
+@use 'forms/reference/pages/support';
+@use 'forms/reference/overrides';
+
+// The reference's form/cart sections live inside this island. The host owns its width.
+.sw-forms-island {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    container-type: inline-size;
+    container-name: superworld-forms;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: 'SWC Inter', Arial, sans-serif;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    font-synthesis: auto;
+    -webkit-font-smoothing: auto;
+    text-size-adjust: auto;
+
+    h1, h2, h3 { font-weight: 700; letter-spacing: normal; }
+    h4 { font-weight: 600; }
+    p, li, dt, dd { line-height: var(--line-height-body); }
+    h1, h2, h3, h4, p, label, button, .button, dt, dd { overflow-wrap: anywhere; }
+    form { margin: 0; }
+    .support-appointment-card legend { display: block; }
+    label { display: inline; margin: 0; color: inherit; }
+    input, select, textarea { box-shadow: none; letter-spacing: normal; }
+    :where(input[type=checkbox]) { width: auto; min-height: 0; padding: 0; border-radius: 0; accent-color: #111; }
+    [hidden] { display: none !important; }
+    button:disabled, [aria-disabled=true] { cursor: default; opacity: .5; }
+    button:disabled:hover { color: inherit; background: #fff; }
+    .cart-spec-actions button:disabled { opacity: 1; }
+    .support-page { padding-bottom: 0; }
+    .section { padding: var(--section-space) 0; }
+    .section-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-6);
+        margin-bottom: var(--space-8);
+    }
+    .inquiry-title h1 { margin-bottom: .67em; }
+    .inquiry-title-actions { display: flex; align-items: center; gap: 12px; }
+    .inquiry-title-actions .cart-remove { font-family: 'SWC Inter', Arial, sans-serif; font-weight: 400; font-size: 13px; }
+    .inquiry-consent { display: inline-flex; align-items: center; gap: 0; }
+    .inquiry-consent input { width: 13px; height: 13px; min-height: 0; margin: 3px 3px 3px 4px; }
+    .inquiry-form .field select { appearance: none; line-height: var(--line-height-body); }
+    .sw-form-status:empty { display: none; }
+    .sw-form-status { margin: 16px 0 0; padding: 12px 16px; border: 1px solid var(--line); }
+    .sw-form-status[role=alert], .sw-field-error, .is-error { color: #8b1717; }
+    .sw-field-error { display: block; margin: 4px 0 0; font-size: 12px; }
+    [aria-invalid=true] { outline: 2px solid #8b1717; outline-offset: 2px; }
+    .sw-form-status.is-success { color: #135d2f; border-color: currentColor; }
+    .sw-form-honeypot { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    .support-file-control:has(+ input:focus-visible) { outline: 3px solid #111; outline-offset: 3px; }
+    .cart-product > .ph:empty { display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+    .cart-image-unavailable { display: grid; place-items: center; height: 100%; padding: 8px; text-align: center; font-size: 12px; color: var(--muted); }
+    .cart-product > .ph > img { object-fit: contain; }
+    .support-category-retry { margin-top: 8px; }
+
+    @media(max-width: 760px) {
+        input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]), select { font-size: 16px; }
+        .section-heading:not(.center) { flex-direction: column; gap: var(--space-4); }
+    }
+    @media(max-width: 1024px) {
+        .inquiry-title { flex-direction: row; align-items: center; }
+        .inquiry-form > .section-heading { flex-direction: row; align-items: center; }
+    }
+    @media(max-width: 560px) {
+        .inquiry-title { flex-direction: column; align-items: flex-start; }
+        .inquiry-form > .section-heading { flex-direction: column; align-items: stretch; gap: 24px; }
+        .inquiry-consent { align-items: flex-start; }
+        .inquiry-consent input { flex: 0 0 auto; }
+    }
+}
+
+// Elementor can place an island in a narrow column on an otherwise wide screen.
+// Viewport breakpoints above remain the authority for reference-width layouts.
+@media(min-width:1025px) {
+    @container superworld-forms (max-width:800px) {
+        .sw-forms-island {
+            .support-inquiry-panel, .support-details-columns, .support-appointment-grid, .form-columns { grid-template-columns: minmax(0,1fr); gap: 24px; }
+            .support-two-fields, .form-grid-2 { grid-template-columns: minmax(0,1fr); gap: 16px; }
+            .support-field-panel, .support-inquiry-panel { padding: 16px; }
+            .support-appointment-card { padding: 24px 16px; }
+            .support-form-actions { flex-direction: column; align-items: stretch; gap: 16px; }
+            .support-consent { align-items: flex-start; }
+            .support-consent input { flex: 0 0 24px; }
+            .inquiry-title { flex-direction: column; gap: 12px; }
+            .inquiry-title h1 { font-size: 24px; }
+            .inquiry-page {
+                .inquiry-summary { border: 0; }
+                .inquiry-summary-header { display: block; min-height: 0; border: 0; margin-bottom: 24px; }
+                .inquiry-summary-header h2 { padding: 0; }
+                .inquiry-summary-header strong { display: none; }
+                [data-cart-container] { display: grid; gap: 16px; }
+                .cart-row { display: block; padding: 16px; border: 1px solid var(--line); }
+                .cart-number { display: inline-grid; width: 24px; height: 24px; margin-bottom: 12px; padding: 0; border: 1px solid var(--line); place-items: center; font-size: 14px; }
+                .cart-product { grid-template-columns: 72px minmax(0,1fr); gap: 12px 16px; padding: 0; }
+                .cart-product > .ph { width: 72px; height: 72px; border: 0; }
+                .cart-product-copy { display: contents; }
+                .cart-product h3 { grid-column: 2; margin: 0; font-size: 14px; line-height: 20px; }
+                .cart-product p { margin: 0; font-size: 12px; }
+                .cart-part-id { grid-column: 1; }
+                .cart-series { grid-column: 2; }
+                .cart-dimensions, .cart-product-data { grid-column: 1 / -1; min-width: 0; }
+                .cart-specs { grid-template-columns: minmax(0,1fr); gap: 8px; }
+                .cart-quantity { display: grid; grid-template-columns: 132px minmax(0,1fr); gap: 8px 12px; border: 0; padding: 16px 0 0; }
+                .cart-quantity-label { display: block; grid-column: 1 / -1; font-size: 12px; }
+                .quantity { display: grid; grid-template-columns: repeat(3,44px); }
+                .quantity button, .quantity output { width: 44px; min-width: 0; height: 44px; padding: 0; }
+                .cart-remove { border: 1px solid var(--line); text-decoration: none; }
+                .inquiry-details { padding-top: 32px; }
+                .inquiry-details > h2 { font-size: 22px; }
+                .inquiry-form { border: 0; padding: 0; }
+                .form-columns > div { min-width: 0; padding: 16px; border: 1px solid var(--line); }
+                .inquiry-form > .section-heading { flex-direction: column; align-items: stretch; }
+            }
+        }
+    }
+}

@@ -1,0 +1,333 @@
+import {getApi} from './api.js';
+import {getCart} from './cart.js';
+import {ProductCategories, escapeHtml as esc} from './categories.js';
+
+const identityKey = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const referenceLabels = {length: 'Length (mm)', width: 'Width (mm)', height: 'Height (mm)', impedance: 'Impedance (Ω)', dcr: 'DCR (mΩ)', irms: 'Irms (mA)', isat: 'Isat (mA)', inductance: 'Inductance (μH)'};
+const fieldLabel = key => referenceLabels[String(key).replace(/^acf[.\s_]+/i, '').toLowerCase()] || String(key).replace(/^acf[.\s_]+/i, '').replace(/\b\w/g, letter => letter.toUpperCase());
+const populated = object => Object.entries(object && typeof object === 'object' && !Array.isArray(object) ? object : {}).filter(([, value]) => value !== null && value !== undefined && value !== '' && ['string', 'number', 'boolean'].includes(typeof value));
+const safeAsset = value => {
+    try {
+        const url = new URL(value, window.location.href);
+        return value && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
+    } catch { return ''; }
+};
+
+export function normalizeType(value, config) {
+    if (typeof value !== 'string' || value.length > 120) return null;
+    const literal = value.trim().toLowerCase();
+    if (Object.hasOwn(config.types || {}, literal)) return literal;
+    const normalized = literal.replace(/[_+\-]+/g, ' ').replace(/\s+/g, ' ');
+    return config.aliases?.[normalized] || null;
+}
+
+function supportCount() {
+    return [...document.querySelectorAll('[data-sw-form-component]')].filter(root => {
+        try { return JSON.parse(root.dataset.config).kind === 'support'; } catch { return false; }
+    }).length;
+}
+
+function uuid() {
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export class FormComponent {
+    constructor(root, config) {
+        this.root = root;
+        this.config = config;
+        this.rules = config.formConfig;
+        this.api = getApi(config);
+        this.events = new AbortController();
+        this.form = root.querySelector('[data-submission-form]');
+        this.submitButton = root.querySelector('[data-form-submit]');
+        this.status = root.querySelector('[data-form-status]');
+        this.submitting = false;
+        this.errorId = 0;
+        this.idempotencyStorage = `swf-request:${location.pathname}:${config.kind}:${config.key}`;
+        this.idempotencyKey = this.readIdempotencyKey();
+        const signal = this.events.signal;
+        this.form.addEventListener('submit', event => { event.preventDefault(); void this.submit(); }, {signal});
+        this.form.addEventListener('input', event => this.clearFieldError(event.target), {signal});
+        this.form.addEventListener('change', event => this.clearFieldError(event.target), {signal});
+        this.form.addEventListener('click', event => {
+            if (!event.target.closest('[data-new-request]')) return;
+            try { sessionStorage.removeItem(this.idempotencyStorage); } catch { /* Optional storage. */ }
+            this.idempotencyKey = this.readIdempotencyKey();
+            this.message('Your details are ready for a new request. Review them and submit when ready.');
+            this.submitButton.focus();
+        }, {signal});
+        root.querySelector('[data-form-back]')?.addEventListener('click', () => {
+            if (history.length > 1) history.back();
+            else location.assign(config.searchUrl);
+        }, {signal});
+        void this.api.startSession().catch(error => this.message(error.message, true));
+        if (config.kind === 'support') {
+            this.typeControl = root.querySelector('[data-support-request-type]');
+            this.applyType(this.typeFromUrl());
+            this.typeControl.addEventListener('change', () => { this.applyType(this.typeControl.value); this.syncTypeUrl(); }, {signal});
+            window.addEventListener('popstate', () => this.applyType(this.typeFromUrl()), {signal});
+            this.categories = new ProductCategories(root.querySelector('[data-support-category]'), this.api, signal);
+            this.file = root.querySelector('[data-support-file]');
+            this.file.addEventListener('change', () => this.validateFile(), {signal});
+        } else {
+            this.cart = getCart(config);
+            this.unsubscribe = this.cart.subscribe(() => this.paintCart());
+            root.addEventListener('click', event => this.cartClick(event), {signal});
+            void this.initializeCart();
+        }
+        this.syncSubmit();
+    }
+
+    readIdempotencyKey() {
+        let key;
+        try { key = sessionStorage.getItem(this.idempotencyStorage); } catch { /* Storage can be disabled. */ }
+        if (!identityKey.test(key || '')) key = uuid();
+        try { sessionStorage.setItem(this.idempotencyStorage, key); } catch { /* In-memory retries remain idempotent. */ }
+        return key;
+    }
+
+    typeFromUrl() {
+        const params = new URL(location.href).searchParams;
+        const candidates = [params.get(this.config.queryPrefix + 'type')];
+        if (supportCount() === 1 && !this.config.disableLegacyQuery) {
+            for (const key of ['type', 'request', 'support', 'inquiry', 'help']) candidates.push(params.get(key));
+            const first = params.entries().next().value;
+            if (first) candidates.push(first[1] || first[0]);
+        }
+        return candidates.map(value => normalizeType(value, this.rules)).find(Boolean) || normalizeType(this.config.initialType, this.rules) || 'general-inquiry';
+    }
+
+    applyType(type) {
+        this.type = normalizeType(type, this.rules) || 'general-inquiry';
+        this.typeControl.value = this.type;
+        const sections = [[this.root.querySelector('[data-contact-business]'), this.type !== 'anonymous'], [this.root.querySelector('[data-appointment-fields]'), this.type === 'book-appointment']];
+        for (const [section, active] of sections) {
+            section.hidden = !active;
+            for (const control of section.querySelectorAll('input,select,textarea')) {
+                control.disabled = !active;
+                if (!active) this.clearFieldError(control);
+            }
+        }
+        const required = new Set(this.rules.required?.[this.type] || []);
+        for (const control of this.form.querySelectorAll('[name]')) {
+            if (Object.hasOwn(this.rules.fields || {}, control.name)) control.required = !control.disabled && required.has(control.name);
+        }
+        this.root.dataset.formType = this.type;
+    }
+
+    syncTypeUrl() {
+        const url = new URL(location.href);
+        url.searchParams.set(this.config.queryPrefix + 'type', this.type);
+        if (supportCount() === 1 && !this.config.disableLegacyQuery) url.searchParams.set('type', this.type);
+        history.replaceState(history.state, '', url.href);
+    }
+
+    validateFile() {
+        const file = this.file.files?.[0];
+        const name = this.root.querySelector('[data-support-file-name]');
+        const status = this.root.querySelector('[data-support-file-status]');
+        let error = '';
+        if (file) {
+            const extension = file.name.split('.').pop().toLowerCase();
+            if (!(this.rules.extensions || []).includes(extension)) error = 'Choose a PDF, Word, Excel, PNG or JPEG file.';
+            else if (file.size > (this.rules.maxFileBytes || this.config.attachmentMaxBytes)) error = 'This file is larger than 6 MB. Please choose a smaller file.';
+        }
+        name.textContent = file?.name || 'No file selected';
+        status.textContent = error || 'Maximum allowed file size is 6 MB';
+        status.classList.toggle('is-error', Boolean(error));
+        this.file.setCustomValidity(error);
+        return !error;
+    }
+
+    async initializeCart() {
+        this.cartMessage('');
+        try { await this.cart.initialize(); }
+        catch (error) {
+            if (this.events.signal.aborted) return;
+            this.cartMessage(error.message, true, true);
+            if (!this.cart.loaded) this.paintCart();
+        }
+    }
+
+    cartClick(event) {
+        const button = event.target.closest('button');
+        if (!button || button.disabled || this.submitting) return;
+        if (button.matches('[data-cart-retry]')) { void this.initializeCart(); return; }
+        let request;
+        if (button.matches('[data-cart-clear]')) request = this.cart.clear();
+        else if (button.hasAttribute('data-cart-remove')) request = this.cart.remove(Number(button.dataset.cartRemove));
+        else if (button.hasAttribute('data-cart-quantity')) {
+            const item = this.cart.items.find(item => String(item.id) === button.dataset.cartQuantity);
+            if (item) request = this.cart.adjust(item.id, Number(button.dataset.delta));
+        }
+        if (request) {
+            this.cartMessage('');
+            void request.catch(error => { if (!this.events.signal.aborted) this.cartMessage(error.message, true, true); });
+        }
+    }
+
+    paintCart() {
+        if (this.events.signal.aborted) return;
+        const container = this.root.querySelector('[data-cart-container]');
+        const focused = document.activeElement;
+        const focusId = focused?.getAttribute('data-cart-quantity') || focused?.getAttribute('data-cart-remove');
+        const focusDelta = focused?.getAttribute('data-delta');
+        if (container.contains(focused) && focusId) this.cartFocus = {id: focusId, delta: focusDelta};
+        const changed = this.renderedItems !== this.cart.items || this.renderedLoaded !== this.cart.loaded;
+        if (changed) {
+            if (!this.cart.loaded) container.innerHTML = '<div class="inquiry-empty" role="status">Loading selected products…</div>';
+            else if (!this.cart.items.length) container.innerHTML = `<div class="inquiry-empty"><h3>Your inquiry cart is empty.</h3><a class="button" href="${esc(this.config.searchUrl)}">Search Products</a></div>`;
+            else container.innerHTML = this.cart.items.map((item, index) => this.cartRow(item, index)).join('');
+            this.renderedItems = this.cart.items;
+            this.renderedLoaded = this.cart.loaded;
+        }
+        this.root.querySelector('[data-cart-actions]').hidden = !this.cart.items.length;
+        container.setAttribute('aria-busy', String(this.cart.busy));
+        this.root.querySelectorAll('[data-cart-clear],[data-cart-remove],[data-cart-quantity]').forEach(button => { button.disabled = this.cart.busy || this.submitting; });
+        if (this.cartFocus && !this.cart.busy) {
+            const current = document.activeElement;
+            if (current === document.body || !current?.isConnected || container.contains(current)) {
+                const replacement = [...container.querySelectorAll('[data-cart-quantity],[data-cart-remove]')].find(button => (button.dataset.cartQuantity || button.dataset.cartRemove) === this.cartFocus.id && button.getAttribute('data-delta') === this.cartFocus.delta);
+                (replacement || container.querySelector('[data-cart-remove],a'))?.focus({preventScroll: true});
+            }
+            this.cartFocus = null;
+        }
+        this.syncSubmit();
+    }
+
+    cartRow(item, index) {
+        const sku = item.sku || item.name || item.series || 'Product';
+        const dimensions = populated(item.dimensions);
+        const dimensionKeys = new Set(dimensions.map(([key]) => key));
+        const specifications = populated(item.specifications).filter(([key]) => !dimensionKeys.has(key));
+        const fields = entries => entries.map(([key, value]) => `<div><dt>${esc(fieldLabel(key))}</dt><dd>${esc(value)}</dd></div>`).join('');
+        const image = safeAsset(item.image);
+        const pdf = safeAsset(item.pdf || item.datasheet);
+        return `<div class="cart-row" data-cart-row="${esc(item.id)}"><div class="cart-number">${index + 1}</div><div class="cart-product"><div class="ph image-cover">${image ? `<picture><img src="${esc(image)}" alt="${esc(sku)}" width="154" height="86" loading="lazy"></picture>` : '<span class="cart-image-unavailable">Image unavailable</span>'}</div><div class="cart-product-copy"><h3>${esc(sku)}</h3><p class="cart-part-id"><strong>Part ID</strong><br>${esc(item.id)}</p><p class="cart-series"><strong>Series</strong><br>${esc(item.series || '—')}</p>${dimensions.length ? `<dl class="cart-dimensions">${fields(dimensions)}</dl>` : ''}<div class="cart-product-data"><p class="cart-category"><strong>Category</strong><br>${esc(item.category || '—')}</p>${specifications.length ? `<dl class="cart-specs">${fields(specifications)}</dl>` : ''}<div class="cart-spec-actions">${pdf ? `<a class="button small" href="${esc(pdf)}" target="_blank" rel="noopener">Data Sheet</a>` : `<button class="button small" type="button" disabled aria-label="Data sheet unavailable for ${esc(sku)}">Data Sheet unavailable</button>`}</div></div></div></div><div class="cart-quantity"><span class="cart-quantity-label">Quantity</span><div class="quantity"><button type="button" data-cart-quantity="${esc(item.id)}" data-delta="1" aria-label="Increase quantity for ${esc(sku)}">+</button><output aria-label="Quantity for ${esc(sku)}">${esc(item.quantity)}</output><button type="button" data-cart-quantity="${esc(item.id)}" data-delta="-1" aria-label="Decrease quantity for ${esc(sku)}">−</button></div><button class="cart-remove" type="button" data-cart-remove="${esc(item.id)}" aria-label="Remove ${esc(sku)} from inquiry">Remove</button></div></div>`;
+    }
+
+    cartMessage(text, error = false, retry = false) {
+        const status = this.root.querySelector('[data-cart-status]');
+        status.setAttribute('role', error ? 'alert' : 'status');
+        status.textContent = text;
+        if (retry) {
+            status.append(document.createTextNode(' '));
+            const button = document.createElement('button');
+            button.type = 'button'; button.dataset.cartRetry = ''; button.textContent = 'Retry cart';
+            status.append(button);
+        }
+    }
+
+    syncSubmit() {
+        this.submitButton.disabled = this.submitting || (this.cart ? !this.cart.loaded || !this.cart.items.length || this.cart.busy : false);
+        this.submitButton.textContent = this.submitting ? 'Submitting…' : 'Submit';
+    }
+
+    clearFieldError(control) {
+        if (!control?.getAttribute) return;
+        control.removeAttribute('aria-invalid');
+        const id = control.dataset.errorId;
+        if (id) {
+            this.root.querySelectorAll('[data-field-error]').forEach(element => { if (element.id === id) element.remove(); });
+            const remaining = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(value => value && value !== id);
+            if (remaining.length) control.setAttribute('aria-describedby', remaining.join(' '));
+            else control.removeAttribute('aria-describedby');
+            delete control.dataset.errorId;
+        }
+    }
+
+    showErrors(fields) {
+        let first;
+        for (const [name, message] of Object.entries(fields || {})) {
+            const control = name === 'categories' ? this.root.querySelector('[data-support-category-trigger]') : this.form.elements.namedItem(name.replace(/^fields\./, ''));
+            if (!control?.setAttribute || control.disabled) continue;
+            this.clearFieldError(control);
+            const error = document.createElement('small');
+            error.className = 'sw-field-error'; error.id = `${this.root.id}-error-${++this.errorId}`; error.dataset.fieldError = ''; error.textContent = String(message);
+            (control.closest('.field,.support-field,.support-consent,.inquiry-consent') || control.parentElement).append(error);
+            control.setAttribute('aria-invalid', 'true');
+            control.setAttribute('aria-describedby', `${control.getAttribute('aria-describedby') || ''} ${error.id}`.trim());
+            control.dataset.errorId = error.id;
+            first ||= control;
+        }
+        first?.focus();
+    }
+
+    message(text, error = false, success = false) {
+        this.status.textContent = text;
+        this.status.setAttribute('role', error ? 'alert' : 'status');
+        this.status.classList.toggle('is-success', success);
+    }
+
+    async submit() {
+        if (this.submitting || this.events.signal.aborted) return;
+        if (this.file && !this.validateFile()) { this.file.reportValidity(); return; }
+        if (!this.form.reportValidity()) return;
+        if (this.cart && (!this.cart.loaded || !this.cart.items.length || this.cart.busy)) {
+            this.message('Select at least one product before submitting your inquiry.', true); return;
+        }
+        this.form.querySelectorAll('[aria-invalid=true]').forEach(control => this.clearFieldError(control));
+        this.message('');
+        this.submitting = true;
+        this.syncSubmit();
+        if (this.cart) this.paintCart();
+        this.form.setAttribute('aria-busy', 'true');
+        try {
+            const session = await this.api.startSession();
+            const fields = {};
+            for (const name of Object.keys(this.rules.fields || {})) {
+                const control = this.form.elements.namedItem(name);
+                if (control && !control.disabled) fields[name] = control.type === 'checkbox' ? control.checked : control.value;
+            }
+            const payload = {
+                kind: this.config.kind, type: this.config.kind === 'support' ? this.type : 'inquiry',
+                idempotencyKey: this.idempotencyKey, fields,
+                categories: this.categories?.selected() || [],
+                website_confirm: this.form.elements.namedItem('website_confirm')?.value || '', startedAt: session.startedAt,
+            };
+            const body = new FormData();
+            body.append('payload', JSON.stringify(payload));
+            const file = this.file?.files?.[0];
+            if (file) body.append('attachment', file, file.name);
+            const result = await this.api.request('submit', {method: 'POST', body, signal: this.events.signal});
+            if (typeof result.reference !== 'string' || !result.reference) throw new Error('The save confirmation was incomplete. Your details are retained; please retry.');
+            if (this.events.signal.aborted) return;
+            const activeType = this.type;
+            this.form.reset();
+            if (this.typeControl) this.applyType(activeType);
+            this.categories?.reset();
+            if (this.file) this.validateFile();
+            try { sessionStorage.removeItem(this.idempotencyStorage); } catch { /* Optional storage. */ }
+            this.idempotencyKey = this.readIdempotencyKey();
+            if (this.cart) await this.cart.refresh().then(() => this.cart.channel?.postMessage({changed: true})).catch(() => this.cart.accept({items: []}, true));
+            this.message(`Thank you. Your ${this.config.kind === 'inquiry' ? 'inquiry' : 'request'} has been received. Reference: ${result.reference}`, false, true);
+            this.status.focus({preventScroll: true});
+        } catch (error) {
+            if (this.events.signal.aborted) return;
+            this.message(error.message || 'The request could not be saved. Your details are retained. Please try again.', true);
+            this.showErrors(error.fields);
+            if (error.code === 'superworld_form_idempotency') {
+                const button = document.createElement('button');
+                button.type = 'button'; button.dataset.newRequest = ''; button.textContent = 'Start a new request';
+                this.status.append(document.createTextNode(' '), button);
+            }
+        } finally {
+            if (!this.events.signal.aborted) {
+                this.submitting = false;
+                this.form.removeAttribute('aria-busy');
+                this.syncSubmit();
+                if (this.cart) this.paintCart();
+            }
+        }
+    }
+
+    destroy() {
+        this.events.abort();
+        this.unsubscribe?.();
+    }
+}

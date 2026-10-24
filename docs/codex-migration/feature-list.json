@@ -1,0 +1,276 @@
+{
+  "project": "Superworld Core API Migration",
+  "created": "2026-10-22",
+  "completion_mode": "VERIFIED_ONLY",
+  "viewports": [
+    320,
+    375,
+    390,
+    430,
+    768,
+    1024,
+    1280,
+    1440,
+    1920
+  ],
+  "features": [
+    {
+      "id": "CORE-001",
+      "name": "Live REST adapters, scoped assets and reproducible build",
+      "scope": "SHARED_DEPENDENCY",
+      "status": "PASS",
+      "dependencies": [],
+      "reference": "http://127.0.0.1:4173/products",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "api-test-results.md",
+        "evidence/php-contract-checks.json",
+        "evidence/build-and-regression.json",
+        "evidence/independence.json"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    },
+    {
+      "id": "PRODUCTS-001",
+      "name": "Products root hierarchy and navigation",
+      "scope": "API_REQUIRED",
+      "status": "PASS",
+      "dependencies": [
+        "CORE-001"
+      ],
+      "reference": "http://127.0.0.1:4173/products",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "evidence/migration-functional.json",
+        "evidence/final-integration.json",
+        "evidence/visual/report.json"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    },
+    {
+      "id": "CATEGORY-001",
+      "name": "General Components family/category cards",
+      "scope": "API_REQUIRED",
+      "status": "PASS",
+      "dependencies": [
+        "PRODUCTS-001"
+      ],
+      "reference": "http://127.0.0.1:4173/products/general",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "evidence/complete-region-inventory.md",
+        "evidence/final-integration.json",
+        "evidence/visual/report.json"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    },
+    {
+      "id": "FAMILY-001",
+      "name": "EMC category series tables and technical ranges",
+      "scope": "API_REQUIRED",
+      "status": "PASS",
+      "dependencies": [
+        "CATEGORY-001"
+      ],
+      "reference": "http://127.0.0.1:4173/products/general/emc",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "evidence/complete-region-inventory.md",
+        "evidence/architecture-review.md",
+        "evidence/visual/report.json"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    },
+    {
+      "id": "SERIES-001",
+      "name": "Reusable series API summary and specification table",
+      "scope": "API_REQUIRED",
+      "status": "PASS",
+      "dependencies": [
+        "FAMILY-001"
+      ],
+      "reference": "http://127.0.0.1:4173/products/general/emc/a4k",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "evidence/final-integration.json",
+        "evidence/product-c0-series-pagination-results.json",
+        "evidence/visual/report.json"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    },
+    {
+      "id": "SERIES-002",
+      "name": "Series search, pagination, selection, inquiry and supported analysis",
+      "scope": "API_REQUIRED",
+      "status": "PASS",
+      "dependencies": [
+        "SERIES-001"
+      ],
+      "reference": "http://127.0.0.1:4173/products/general/emc/a4k",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "evidence/migration-functional.json",
+        "evidence/product-a4k-final-failure-results.json",
+        "evidence/series-timeout-acceptance.json",
+        "evidence/product-c0-series-pagination-results.json"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    },
+    {
+      "id": "SPEC-001",
+      "name": "Specification Search dependent categories and facets",
+      "scope": "API_REQUIRED",
+      "status": "PASS",
+      "dependencies": [
+        "CORE-001"
+      ],
+      "reference": "http://127.0.0.1:4173/tools/spec-search",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "evidence/sort-filter-acceptance.json",
+        "evidence/product-spec-latest-root-results.json",
+        "evidence/visual/report.json"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    },
+    {
+      "id": "SPEC-002",
+      "name": "Specification Search results, sort, search, pagination and actions",
+      "scope": "API_REQUIRED",
+      "status": "PASS",
+      "dependencies": [
+        "SPEC-001"
+      ],
+      "reference": "http://127.0.0.1:4173/tools/spec-search",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "evidence/sort-filter-acceptance.json",
+        "evidence/product-spec-pagination-timeout-results.json",
+        "evidence/final-integration.json",
+        "evidence/visual/report.json"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    },
+    {
+      "id": "HOST-001",
+      "name": "Elementor rendering, isolation and lifecycle",
+      "scope": "SHARED_DEPENDENCY",
+      "status": "PASS",
+      "dependencies": [
+        "SERIES-002",
+        "SPEC-002"
+      ],
+      "reference": "http://127.0.0.1:4173/products",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "evidence/product-clone-sibling-remount-results.json",
+        "evidence/product-spec-unmount-race-results.json",
+        "evidence/final-integration.json",
+        "evidence/architecture-review.md"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    },
+    {
+      "id": "QA-001",
+      "name": "Nine-width visual comparison and regression/package verification",
+      "scope": "SHARED_DEPENDENCY",
+      "status": "PASS",
+      "dependencies": [
+        "HOST-001"
+      ],
+      "reference": "http://127.0.0.1:4173/products",
+      "acceptance_criteria": [
+        "Relevant live backend contract and actual response verified",
+        "WordPress/Elementor component or dependency operates as intended",
+        "Relevant reference interactions and responsive layout verified",
+        "No critical console/PHP failures or impacted legacy regression",
+        "Evidence recorded; unsupported source controls explicitly documented"
+      ],
+      "attempts": 1,
+      "evidence": [
+        "evidence/build-and-regression.json",
+        "evidence/visual/report.json",
+        "evidence/visual/index.html",
+        "evidence/package-validation.json",
+        "evidence/changed-files.json",
+        "delivery.md"
+      ],
+      "last_verification": "2026-10-23T05:17:17.329974+00:00",
+      "verification_note": "Final acceptance audit of executed live/negative/browser evidence; scope and unavailable source-only controls are recorded in api-component-map.md, visual-qa.md and blockers.md."
+    }
+  ],
+  "release": "0.2.0",
+  "last_acceptance_audit": "2026-10-23T05:17:17.329974+00:00"
+}

@@ -1,0 +1,18 @@
+// Restore the browser defaults used by the reference before component rules.
+// Every selector stays within an API island; Elementor owns the surrounding page.
+.sw-forms-island {
+    h1 { margin-bottom: .67em; }
+    h2 { margin-bottom: .83em; }
+    h3 { margin-bottom: 1em; }
+    h4 { margin-bottom: 1.33em; }
+    ul,ol { margin-block: 1em; }
+    label { line-height: inherit; vertical-align: baseline; }
+    small { font-size: smaller; }
+    table { margin: 0; border-spacing: 2px; }
+    table tbody tr:nth-child(odd) td { background-color: transparent; }
+    table thead:first-child tr:first-child th { border-block-start-color: var(--line); }
+    button,input,select,textarea { transition: none; }
+    button { appearance: auto; user-select: auto; }
+    input[type=search] { appearance: auto; outline-offset: 0; }
+}
+

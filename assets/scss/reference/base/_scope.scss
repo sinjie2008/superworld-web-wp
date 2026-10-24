@@ -1,0 +1,2 @@
+$scope_prefix: ".sw-api-island" !default;
+@mixin within { #{$scope_prefix} { @content; } }

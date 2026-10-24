@@ -1,0 +1,29 @@
+node_modules/
+vendor/
+*.log
+
+# Local build outputs, backups and verification evidence.
+/artifacts/
+/docs/codex-migration/evidence/
+/docs/forms/evidence/
+/docs/forms/changed-files.json
+/docs/forms/acceptance.json
+
+# Host configuration and runtime/customer data do not belong in this plugin repo.
+.env
+.env.*
+!.env.example
+wp-config.php
+/wp-admin/
+/wp-includes/
+/wp-content/
+/uploads/
+/storage/
+/private-attachments/
+*.sql
+*.pem
+*.key
+
+# Built runtime assets are distributed with the plugin.
+!assets/dist/
+!assets/dist/**

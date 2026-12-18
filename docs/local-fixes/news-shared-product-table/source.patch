@@ -1,0 +1,331 @@
+diff --git a/assets/js/catalog-component.js b/assets/js/catalog-component.js
+index 307331d..d009886 100644
+--- a/assets/js/catalog-component.js
++++ b/assets/js/catalog-component.js
+@@ -1,3 +1,4 @@
++import { combinedParts, fetchInBatches } from './combined-series.js';
+ import { CatalogApi } from './catalog-api.js';
+ import { CatalogTreeStore, resolveCatalogRoute, PRODUCT_ROUTES } from './product-catalog.js';
+ import { pdfMediaAsset, SeriesTable, seriesMarkup } from './series-table.js';
+@@ -102,6 +103,14 @@ export class CatalogComponent {
+         this.status.setAttribute('role', 'status');
+         this.status.textContent = 'Loading product data…';
+         try {
++            if (this.config.seriesPaths?.length > 1) {
++                await this.renderCombinedSeries(controller.signal);
++                if (!controller.signal.aborted) {
++                    this.status.textContent = '';
++                    this.root.dataset.swReady = 'series';
++                }
++                return;
++            }
+             const index = await this.store.load({signal:controller.signal});
+             if (controller.signal.aborted) return;
+             const route = this.find(index, path);
+@@ -379,6 +388,41 @@ export class CatalogComponent {
+         }
+         return escapeHtml(row.specifications?.[column.key]?.display || '—');
+     }
++    async renderCombinedSeries(signal) {
++        const paths = [...new Set(this.config.seriesPaths)];
++        const sources = await fetchInBatches(paths, async path => {
++            const [detail, facets] = await Promise.all([this.api.series(path, {signal}), this.api.facets(path, {signal})]);
++            if (detail.resource?.path !== path || facets.series?.path !== path || String(detail.resource.id) !== String(facets.series.id)) {
++                throw new Error('The requested series does not match the API response.');
++            }
++            const href = this.config.routeUrls?.[path] ? new URL(this.config.routeUrls[path], location.href) : null;
++            if (href) href.hash = 'specifications';
++            return {path, name: detail.resource.name, detail, facets, partHref: href?.href, categoryId: detail.breadcrumb.at(-2)?.id};
++        });
++        const page = await combinedParts(this.api, sources, {signal});
++        if (signal.aborted) return;
++        const fields = new Map();
++        const dimension = new Set(['acf.length','acf.width','acf.height']);
++        for (const source of sources) {
++            const populated = new Set(source.facets.facets.filter(f => f.values.length).map(f => f.key));
++            for (const field of source.detail.fields) {
++                if (field.public === false || ['file','image'].includes(field.type) || (!this.config.showDimensions && dimension.has(field.key))) continue;
++                if ((field.required || populated.has(field.key)) && !fields.has(field.key)) fields.set(field.key, field);
++            }
++        }
++        this.view.className = 'sw-api-view a4k-page';
++        this.view.innerHTML = '<div class="container a4k-shell sw-series-fragment" data-series-section="table"><section class="a4k-section">' + seriesMarkup() + '</section></div>';
++        const wrapper = this.view.querySelector('[data-a4k-product-table]');
++        const table = new SeriesTable(wrapper, {
++            name: 'Selected series', signal, page, fields: [...fields.values()], showFilters: false,
++            combinedSources: new Map(sources.map(source => [source.path, source])),
++            loadParts: options => combinedParts(this.api, sources, options),
++            showDimensions: this.config.showDimensions === true, inquiryUrl: this.config.inquiryUrl,
++            lossSupported: fields.has('acf.dcr') && fields.has('acf.irms'),
++        });
++        this.pageCleanup = () => table.destroy();
++    }
++
+     async renderSeries(node, signal) {
+         const [detail,page,facets,fullSummary]=await Promise.all([this.api.series(node.path,{signal}),this.api.parts(node.path,{signal,perPage:10}),this.api.facets(node.path,{signal}),this.api.summary(node.path,{signal})]);
+         if(signal.aborted)return;
+diff --git a/assets/js/combined-series.js b/assets/js/combined-series.js
+new file mode 100644
+index 0000000..100f869
+--- /dev/null
++++ b/assets/js/combined-series.js
+@@ -0,0 +1,35 @@
++/** A paginated union over selected FECS series, in editor-selected order. */
++export async function fetchInBatches(values, fn) {
++    const output = [];
++    for (let i = 0; i < values.length; i += 4) {
++        output.push(...await Promise.all(values.slice(i, i + 4).map(fn)));
++    }
++    return output;
++}
++
++export async function combinedParts(api, sources, { signal, page = 1, perPage = 10, search = '' } = {}) {
++    const firstPages = await fetchInBatches(sources, source => api.parts(source.path, {signal, perPage, search}));
++    const total = firstPages.reduce((sum, result) => sum + result.pagination.total, 0);
++    const lastPage = Math.max(1, Math.ceil(total / perPage));
++    page = Math.min(Math.max(1, page), lastPage);
++    let offset = (page - 1) * perPage;
++    let remaining = perPage;
++    const parts = [];
++    for (let i = 0; i < sources.length && remaining > 0; i++) {
++        const source = sources[i], first = firstPages[i], count = first.pagination.total;
++        if (offset >= count) { offset -= count; continue; }
++        let position = offset;
++        let take = Math.min(remaining, count - position);
++        offset = 0;
++        while (take > 0) {
++            const sourcePage = Math.floor(position / perPage) + 1;
++            const result = sourcePage === 1 ? first : await api.parts(source.path, {signal, perPage, search, page: sourcePage});
++            const within = position % perPage;
++            const slice = result.parts.slice(within, within + take);
++            if (!slice.length) throw new Error('The selected product data changed. Please retry.');
++            parts.push(...slice.map(part => ({...part, newsSeriesPath: source.path})));
++            position += slice.length; take -= slice.length; remaining -= slice.length;
++        }
++    }
++    return {parts, pagination: {page, per_page: perPage, total, last_page: lastPage}};
++}
+diff --git a/assets/js/series-table.js b/assets/js/series-table.js
+index 51b7317..ece339b 100644
+--- a/assets/js/series-table.js
++++ b/assets/js/series-table.js
+@@ -60,9 +60,17 @@ export class SeriesTable {
+         this.hasPartDownloads=context.showDimensions===true && (fullGroupPdfCount(context.facets)>0
+             || this.page.parts.some(part=>partPdfAssets(part,context.allFields,context.series?.mediaDetails!==undefined).length>0));
+         this.hasDownloadColumn=context.showDimensions!==true || Boolean(this.seriesPdf) || this.hasPartDownloads;
++        if (context.combinedSources) {
++            this.hasDownloadColumn = [...context.combinedSources.values()].some(source =>
++                pdfMediaAsset(source.detail, 'series_product_spec') || fullGroupPdfCount(source.facets) > 0
++                || source.detail.fields.some(field => field.type === 'file' && field.public !== false));
++        }
+         const fields=context.fields, dimensions=['acf.length','acf.width','acf.height'];
+         const electrical=fields.filter(field=>!dimensions.includes(field.key));
+-        if (context.showFilters && context.showDimensions === true) {
++        if (context.combinedSources && context.showDimensions !== true) {
++            this.columns = electrical;
++            this.extra = [];
++        } else if (context.combinedSources || (context.showFilters && context.showDimensions === true)) {
+             // The native catalog follows the public API's field order.
+             this.columns = fields;
+             this.extra = [];
+@@ -127,7 +135,7 @@ export class SeriesTable {
+                     if(event.target.checked){
+                         this.selected.set(part.id,part);
+                         if (!context.deferCartSelection) {
+-                            wrapper.dispatchEvent(new CustomEvent('superworld:selection',{bubbles:true,detail:{items:[{id:part.id,sku:part.sku,path:this.context.path,categoryId:this.context.categoryId}],selected:true}}));
++                            wrapper.dispatchEvent(new CustomEvent('superworld:selection',{bubbles:true,detail:{items:[{id:part.id,sku:part.sku,path:part.newsSeriesPath || this.context.path,categoryId:this.context.combinedSources?.get(part.newsSeriesPath)?.categoryId || this.context.categoryId}],selected:true}}));
+                         }
+                     }else this.selected.delete(part.id);
+                     if (context.deferCartSelection) wrapper.querySelector('[data-a4k-losses-output]').textContent = '';
+@@ -225,13 +233,16 @@ export class SeriesTable {
+         this.wrapper.querySelector('[data-catalog-next]').disabled=busy||page>=lastPage;
+     }
+     downloadMarkup(part) {
+-        if (this.context.showDimensions !== true) {
++        if (!this.context.combinedSources && this.context.showDimensions !== true) {
+             return `<td role="cell" data-label="Download"><span class="button small" aria-disabled="true" title="No specification download is available from the API">PDF</span></td>`;
+         }
+         if (!this.hasDownloadColumn) return '';
+-        const partPdfs=partPdfAssets(part,this.context.allFields,this.context.series?.mediaDetails!==undefined);
+-        const assets=partPdfs.length?partPdfs:(this.seriesPdf?[this.seriesPdf]:[]);
+-        const usesSeriesFallback=partPdfs.length===0 && Boolean(this.seriesPdf);
++        const source = this.context.combinedSources?.get(part.newsSeriesPath);
++        const detail = source?.detail ?? this.context.series;
++        const seriesPdf = source ? pdfMediaAsset(detail, 'series_product_spec') : this.seriesPdf;
++        const partPdfs=partPdfAssets(part,source?.detail.fields ?? this.context.allFields,detail?.mediaDetails!==undefined);
++        const assets=partPdfs.length?partPdfs:(seriesPdf?[seriesPdf]:[]);
++        const usesSeriesFallback=partPdfs.length===0 && Boolean(seriesPdf);
+         return `<td role="cell" data-label="Download">${assets.map(asset=>{
+             const label = usesSeriesFallback && !this.context.showFilters ? 'Series PDF' : assets.length > 1 ? asset.filename : 'PDF';
+             const accessible=usesSeriesFallback?`Download series datasheet for ${part.sku || part.name}`:`Download ${asset.filename} for ${part.sku || part.name}`;
+@@ -242,7 +253,7 @@ export class SeriesTable {
+         this.page=page;
+         const image = this.context.image ? `<img class="a4k-part-image" src="${esc(this.context.image)}" alt="" width="80" height="80">` : '';
+         const partLabel = this.context.showFilters ? 'Part Number' : 'Product';
+-        this.rows.innerHTML=page.parts.length?page.parts.map(part=>`<tr role="row" data-a4k-row data-product-id="${part.id}" data-product-sku="${esc(part.sku)}"><td role="cell" class="a4k-select-cell"><input type="checkbox" data-a4k-select aria-label="Select ${esc(part.sku)} for inquiry or loss analysis"${this.selected.has(part.id)?' checked':''}></td><td role="cell" data-label="${partLabel}">${image}<a class="a4k-part-link" href="${esc(this.context.partHref || `#${this.context.anchor}`)}">${esc(part.sku || part.name)}</a></td>${this.columns.map((field,index)=>`<td role="cell" data-label="${esc(this.headings[index])}"${field?` data-product-field="${esc(field.key)}"`:''}><span class="a4k-cell-value">${field?display(part.values[field.key]):'—'}${index===this.extraColumn?this.extra.map(extra=>`<br><small data-product-field="${esc(extra.key)}">${esc(fieldLabel(extra))}: ${display(part.values[extra.key])}</small>`).join(''):''}</span></td>`).join('')}${this.downloadMarkup(part)}</tr>`).join(''):`<tr role="row" data-a4k-empty><td role="cell" colspan="${this.columns.length+2+(this.hasDownloadColumn?1:0)}">No matching parts.</td></tr>`;
++        this.rows.innerHTML=page.parts.length?page.parts.map(part=>`<tr role="row" data-a4k-row data-product-id="${part.id}" data-product-sku="${esc(part.sku)}"><td role="cell" class="a4k-select-cell"><input type="checkbox" data-a4k-select aria-label="Select ${esc(part.sku)} for inquiry or loss analysis"${this.selected.has(part.id)?' checked':''}></td><td role="cell" data-label="${partLabel}">${image}<a class="a4k-part-link" href="${esc(this.context.combinedSources?.get(part.newsSeriesPath)?.partHref || this.context.partHref || `#${this.context.anchor}`)}">${esc(part.sku || part.name)}</a>${this.context.combinedSources ? '<br><small>' + esc(this.context.combinedSources.get(part.newsSeriesPath)?.name) + '</small>' : ''}</td>${this.columns.map((field,index)=>`<td role="cell" data-label="${esc(this.headings[index])}"${field?` data-product-field="${esc(field.key)}"`:''}><span class="a4k-cell-value">${field?display(part.values[field.key]):'—'}${index===this.extraColumn?this.extra.map(extra=>`<br><small data-product-field="${esc(extra.key)}">${esc(fieldLabel(extra))}: ${display(part.values[extra.key])}</small>`).join(''):''}</span></td>`).join('')}${this.downloadMarkup(part)}</tr>`).join(''):`<tr role="row" data-a4k-empty><td role="cell" colspan="${this.columns.length+2+(this.hasDownloadColumn?1:0)}">No matching parts.</td></tr>`;
+         this.syncSelection();this.syncPagination();
+     }
+     async load(page) {
+@@ -253,13 +264,14 @@ export class SeriesTable {
+         this.rows.setAttribute('aria-busy','true');this.syncPagination(true);
+         const status=this.wrapper.querySelector('[data-swc-table-status]');status.setAttribute('role','status');status.textContent='';
+         try {
+-            const data=await this.context.api.parts(this.context.path,{
++            const options = {
+                 signal:controller.signal,
+                 page,
+                 perPage:this.pageSize,
+                 search:this.wrapper.querySelector('[data-a4k-search]').value.trim(),
+                 filters:Object.fromEntries(this.filters),
+-            });
++            };
++            const data=await (this.context.loadParts ? this.context.loadParts(options) : this.context.api.parts(this.context.path, options));
+             if(!controller.signal.aborted && !this.context.signal.aborted && this.pending===controller)this.paint(data);
+         } catch(error) {
+             if(controller.signal.aborted)return;
+@@ -273,10 +285,16 @@ export class SeriesTable {
+     selectedInquiryUrl(base) {
+         const url=new URL(base,location.href);
+         for(const key of ['series','root','category','inquiry','sku'])url.searchParams.delete(key);
+-        url.searchParams.set('series',this.context.path);
+-        if(this.context.rootId)url.searchParams.set('root',String(this.context.rootId));
+-        if(this.context.categoryId)url.searchParams.append('category',String(this.context.categoryId));
+-        this.selected.forEach(part=>{url.searchParams.append('inquiry',String(part.id));url.searchParams.append('sku',part.sku);});
++        if (!this.context.combinedSources) {
++            url.searchParams.set('series',this.context.path);
++            if(this.context.rootId)url.searchParams.set('root',String(this.context.rootId));
++            if(this.context.categoryId)url.searchParams.append('category',String(this.context.categoryId));
++        }
++        this.selected.forEach(part=>{
++            if (this.context.combinedSources) url.searchParams.append('series',part.newsSeriesPath);
++            url.searchParams.append('inquiry',String(part.id));
++            url.searchParams.append('sku',part.sku);
++        });
+         return url.href;
+     }
+     inquire(base = this.context.inquiryUrl) {
+diff --git a/modules/elementor-presentation/src/NewsProductWidget.php b/modules/elementor-presentation/src/NewsProductWidget.php
+index e16e8ba..b2e3351 100644
+--- a/modules/elementor-presentation/src/NewsProductWidget.php
++++ b/modules/elementor-presentation/src/NewsProductWidget.php
+@@ -43,6 +43,22 @@ final class NewsProductWidget extends \Elementor\Widget_Base
+     {
+         $this->start_controls_section('content',['label'=>'Product relationship']);
+         $this->add_control('path',['label'=>'Override catalog path','type'=>Controls_Manager::TEXT,'dynamic'=>['active'=>true],'description'=>'Leave empty to use the article’s saved product relationship.']);
++        $items = new \Elementor\Repeater();
++        $items->add_control('series_path', [
++            'label' => 'Catalog series',
++            'type' => Controls_Manager::SELECT2,
++            'options' => CatalogCardsWidget::choices(false),
++            'label_block' => true,
++        ]);
++        $this->add_control('additional_series', [
++            'label' => 'Additional series',
++            'type' => Controls_Manager::REPEATER,
++            'fields' => $items->get_controls(),
++            'default' => [],
++            'button_text' => 'Add Series',
++            'prevent_empty' => false,
++            'description' => 'Add live catalog series to the same product table. All selected series share one search.',
++        ]);
+         $this->add_control('body_fallback',['label'=>'Show only when the article body has no product block','type'=>Controls_Manager::SWITCHER,'default'=>'']);
+         $this->add_control('show_dimensions',['label'=>'Show dimensions on series table','type'=>Controls_Manager::SWITCHER,'default'=>'','description'=>'Opt in to Length, Width, and Height columns for this series table.']);
+         $this->add_control('empty_label',['label'=>'Unavailable message','type'=>Controls_Manager::TEXT,'default'=>'Product details are currently unavailable.']);
+@@ -57,21 +73,51 @@ final class NewsProductWidget extends \Elementor\Widget_Base
+         $postId=Context::post()?->ID??0;
+         $s=$this->get_settings_for_display();
+         if(($s['body_fallback']??'')==='yes'&&self::bodyHasProduct($postId)){return;}
+-        $resource=self::resource($postId,(string)($s['path']??''));
+-        $explicit=($s['path']??'')!==''||get_post_meta($postId,'api_path',true)||get_post_meta($postId,'related_product_api_path',true);
+-        if(!$resource){
+-            if($explicit||($s['body_fallback']??'')!=='yes'){
++        $primary = self::resource($postId, (string) ($s['path'] ?? ''));
++        $resources = $primary ? [$primary['path'] => $primary] : [];
++        $selection = is_array($s['additional_series'] ?? null) ? $s['additional_series'] : [];
++        $catalog = $selection ? CatalogCardsWidget::catalog() : [];
++        $hasSelection = false;
++        foreach ($selection as $row) {
++            $path = is_array($row) && is_string($row['series_path'] ?? null) ? trim($row['series_path']) : '';
++            if ($path === '') {
++                continue;
++            }
++            $hasSelection = true;
++            $entry = $catalog[$path] ?? null;
++            if (($entry['type'] ?? '') === 'series' && is_array($entry['node'] ?? null)) {
++                $resources[$path] ??= $entry['node'];
++            }
++        }
++
++        if (!$resources) {
++            $explicit = $hasSelection || ($s['path'] ?? '') !== '' || get_post_meta($postId, 'api_path', true)
++                || get_post_meta($postId, 'related_product_api_path', true);
++            if ($explicit || ($s['body_fallback'] ?? '') !== 'yes') {
+                 echo '<p class="editorial-product-unavailable" role="status">'.esc_html($s['empty_label']).'</p>';
+             }
+             return;
+         }
+-        $series=($resource['type']??'')==='series';
++
++        // A category relationship is kept for existing articles, but when explicit
++        // series are chosen, do not pull an entire category into the article table.
++        $seriesRows = array_filter($resources, static fn (array $row): bool => ($row['type'] ?? '') === 'series');
++        if ($hasSelection && $seriesRows) {
++            $resources = $seriesRows;
++        }
++        $resource = reset($resources);
++        $series = ($resource['type'] ?? '') === 'series';
+         echo (new \Superworld\Core\Shortcodes\ProductComponents(new \Superworld\Core\Core\Assets()))->render([
+-            'path'=>$resource['path'],'key'=>'article-product','section'=>$series?'table':'all','allow_query'=>'no',
+-            'show_dimensions'=>$series&&($s['show_dimensions']??'')==='yes'?'yes':'no',
+-        ],null,$series?'superworld_product_series':'superworld_product_family');
++            'path' => $resource['path'],
++            'key' => 'article-product',
++            'section' => $series ? 'table' : 'all',
++            'allow_query' => 'no',
++            'series_paths' => count($resources) > 1 ? array_keys($resources) : [],
++            'show_dimensions' => $series && ($s['show_dimensions'] ?? '') === 'yes' ? 'yes' : 'no',
++        ], null, $series ? 'superworld_product_series' : 'superworld_product_family');
+     }
+ 
++
+     private static function bodyHasProduct(int $postId):bool
+     {
+         $bodyId=Preview::enabled()?(Preview::draft($postId)?:$postId):$postId;
+diff --git a/src/Shortcodes/ProductComponents.php b/src/Shortcodes/ProductComponents.php
+index 258fac5..836fe94 100644
+--- a/src/Shortcodes/ProductComponents.php
++++ b/src/Shortcodes/ProductComponents.php
+@@ -28,7 +28,7 @@ final class ProductComponents
+ 
+     public function render(array|string $attributes = [], ?string $content = null, string $tag = 'superworld_products'): string
+     {
+-        $atts = shortcode_atts(['path' => self::SHORTCODES[$tag] ?? '', 'key' => '', 'inquiry_url' => '', 'catalog_url' => '', 'catalog_key' => 'products', 'section' => 'all', 'show_dimensions' => 'no', 'family_visual' => '', 'allow_query' => 'yes'], $attributes, $tag);
++        $atts = shortcode_atts(['path' => self::SHORTCODES[$tag] ?? '', 'key' => '', 'inquiry_url' => '', 'catalog_url' => '', 'catalog_key' => 'products', 'section' => 'all', 'show_dimensions' => 'no', 'family_visual' => '', 'allow_query' => 'yes', 'series_paths' => []], $attributes, $tag);
+         if (!is_string($atts['path']) || ($atts['path'] !== '' && !RequestValidator::isPath($atts['path']))) {
+             return Template::render('error', ['message' => __('A valid product path is required.', 'superworld-core'), 'correlationId' => '']);
+         }
+@@ -64,6 +64,14 @@ final class ProductComponents
+                 $categoryMedia[$category] = wp_get_attachment_image_url((int) $attachment, 'full') ?: '';
+             }
+         }
++        $seriesPaths = [];
++        if (!$allowQuery && ($atts['section'] ?? '') === 'table' && is_array($atts['series_paths'] ?? null)) {
++            foreach ($atts['series_paths'] as $candidate) {
++                if (is_string($candidate) && RequestValidator::isPath($candidate)) {
++                    $seriesPaths[$candidate] = $candidate;
++                }
++            }
++        }
+         $this->assets->components();
+         $catalogKey = ($atts['catalog_url'] ?? '') === '' ? $key
+             : (is_string($atts['catalog_key'] ?? null) && preg_match('/\A[a-z0-9_-]{1,40}\z/D', $atts['catalog_key']) ? $atts['catalog_key'] : 'products');
+@@ -71,7 +79,7 @@ final class ProductComponents
+             'instance' => 'swc-' . wp_generate_uuid4(),
+             'config' => ['kind' => 'catalog', 'path' => $path, 'allowQuery' => $allowQuery, 'key' => $key, 'queryKey' => $queryKey, 'urls' => $urls,
+                 'catalogKey' => $catalogKey, 'catalogQueryKey' => 'swc_' . $catalogKey . '_path',
+-                'categoryMedia' => $categoryMedia,
++                'categoryMedia' => $categoryMedia, 'seriesPaths' => array_values($seriesPaths),
+                 'section' => in_array($atts['section'] ?? 'all', ['all', 'overview', 'dimensions', 'summary', 'table'], true) ? ($atts['section'] ?? 'all') : 'all',
+                 'showDimensions' => ($atts['show_dimensions'] ?? 'no') === 'yes',
+                 'assets' => plugin_dir_url(SUPERWORLD_CORE_FILE) . 'assets/reference/',

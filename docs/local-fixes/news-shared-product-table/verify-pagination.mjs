@@ -1,0 +1,13 @@
+import { strict as assert } from 'node:assert';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const { combinedParts } = await import(pathToFileURL(resolve(process.argv[2] || '.', 'assets/js/combined-series.js')).href);
+const sources=[{path:'a'},{path:'empty'},{path:'b'}];
+const rows={a:Array.from({length:6},(_,i)=>({sku:'a'+i})),empty:[],b:Array.from({length:24},(_,i)=>({sku:'b'+i}))};
+const api={async parts(path,{page=1,perPage,search}){const parts=rows[path].filter(x=>x.sku.includes(search));return {parts:parts.slice((page-1)*perPage,page*perPage),pagination:{total:parts.length}};}};
+const p1=await combinedParts(api,sources,{});assert.deepEqual(p1.parts.map(x=>x.sku),['a0','a1','a2','a3','a4','a5','b0','b1','b2','b3']);
+const p2=await combinedParts(api,sources,{page:2});assert.deepEqual(p2.parts.map(x=>x.sku),Array.from({length:10},(_,i)=>'b'+(i+4)));
+const p3=await combinedParts(api,sources,{page:3});assert.deepEqual(p3.parts.map(x=>x.sku),Array.from({length:10},(_,i)=>'b'+(i+14)));
+const s=await combinedParts(api,sources,{search:'0'});assert.deepEqual(s.parts.map(x=>x.newsSeriesPath),['a','b','b','b']);
+const e=await combinedParts(api,sources,{search:'no-result',page:10});assert.deepEqual(e,{parts:[],pagination:{page:1,per_page:10,total:0,last_page:1}});
+console.log('Combined parts: boundaries, offsets, empty series, search and page clamping passed.');

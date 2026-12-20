@@ -103,7 +103,8 @@ export class InquiryCart {
                     throw new FormRequestError('The inquiry link contains no valid product IDs. Select products again from the catalog.');
                 }
                 try {
-                    await this.merge(selection.items, {categoryIds: selection.categoryIds, rootIds: selection.rootIds});
+                    // Query-string SKU and category labels may predate a catalog refresh.
+                    await this.merge(selection.items.map(({id}) => ({id})));
                     if (window.location.href === selection.url.href) window.history.replaceState(window.history.state, '', consumeSelectionUrl(selection.url).href);
                 } catch (error) {
                     if (!this.loaded) await this.refresh().catch(() => {});

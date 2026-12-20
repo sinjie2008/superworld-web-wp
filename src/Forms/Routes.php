@@ -274,6 +274,14 @@ final class Routes
         if (is_wp_error($existing)) {
             return $existing;
         }
+        if (Turnstile::required($kind)) {
+            // Rate-limit calls to Siteverify as well as new submissions. A retry
+            // uses a fresh challenge with the same request identity.
+            $budget = $this->budget('turnstile', 30, 3600);
+            if (is_wp_error($budget)) return $budget;
+            $verified = Turnstile::verify(Turnstile::settings(), $kind, $payload['turnstileToken'] ?? null);
+            if (is_wp_error($verified)) return $verified;
+        }
         if ($existing !== null) {
             return hash_equals($existing['request_hash'], $requestHash)
                 ? self::success($existing, true)
@@ -356,7 +364,7 @@ final class Routes
             return $payload;
         }
         if (!is_array($payload) || array_is_list($payload)
-            || array_diff(array_keys($payload), ['kind', 'type', 'idempotencyKey', 'fields', 'categories', 'website_confirm', 'startedAt']) !== []) {
+            || array_diff(array_keys($payload), ['kind', 'type', 'idempotencyKey', 'fields', 'categories', 'website_confirm', 'startedAt', 'turnstileToken']) !== []) {
             return ProductResolver::invalid('The form payload contains unsupported fields.', 'form');
         }
         return $payload;

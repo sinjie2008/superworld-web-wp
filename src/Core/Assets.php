@@ -21,10 +21,13 @@ final class Assets
         $url = plugin_dir_url(SUPERWORLD_CORE_FILE);
         wp_register_style('superworld-catalog', $url . 'assets/dist/catalog.css', [], SUPERWORLD_CORE_VERSION);
         wp_register_script('superworld-parts', $url . 'assets/dist/parts.js', [], SUPERWORLD_CORE_VERSION, ['in_footer' => true]);
-        wp_register_style('superworld-components', $url . 'assets/dist/components.css', [], SUPERWORLD_CORE_VERSION);
-        wp_register_script('superworld-components', $url . 'assets/dist/components.js', [], SUPERWORLD_CORE_VERSION, ['in_footer' => true]);
+        wp_register_style('superworld-components', $url . 'assets/dist/components.css', [],
+            (string) filemtime(SUPERWORLD_CORE_PATH . 'assets/dist/components.css'));
+        wp_register_script('superworld-components', $url . 'assets/dist/components.js', [],
+            (string) filemtime(SUPERWORLD_CORE_PATH . 'assets/dist/components.js'), ['in_footer' => true]);
         wp_register_style('superworld-forms', $url . 'assets/dist/forms.css', [], SUPERWORLD_CORE_VERSION);
-        wp_register_script('superworld-forms', $url . 'assets/dist/forms.js', [], SUPERWORLD_CORE_VERSION, ['in_footer' => true]);
+        wp_register_script('superworld-forms', $url . 'assets/dist/forms.js', [],
+            (string) filemtime(SUPERWORLD_CORE_PATH . 'assets/dist/forms.js'), ['in_footer' => true]);
     }
 
     public function catalog(): void

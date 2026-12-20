@@ -1,0 +1,5 @@
+.sw-series-layout .a4k-section-nav a { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; color:inherit; white-space:nowrap; text-decoration:none; font:600 13px Poppins,Arial,sans-serif; }
+.sw-series-layout .a4k-section-nav a:hover, .sw-series-layout .a4k-section-nav a:focus-visible { text-decoration:underline; }
+.sw-series-layout .sw-series-fragment { width:100%; max-width:none; margin:0; }
+.sw-series-layout .sw-series-fragment > .a4k-section { margin:0; padding:0; }
+.sw-series-layout [aria-disabled="true"] { opacity:.6; cursor:not-allowed; }

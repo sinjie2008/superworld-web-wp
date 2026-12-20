@@ -27,7 +27,7 @@ export class SpecificationComponent {
         const query=new SpecificationSearchQuery(state,window,config);
         const provider=new ApiDataProvider({...config,dataSource:'api'},window,window.fetch.bind(window));
         const dataService=new SpecificationSearchDataService(provider,new CatalogTreeStore(new CatalogApi(config.urls)));
-        this.application=new SpecificationSearchApplication({config:{...config,dataSource:'api',defaultRootId:1},window,document,state,dom,query,provider,dataService});
+        this.application=new SpecificationSearchApplication({config:{...config,dataSource:'api'},window,document,state,dom,query,provider,dataService});
         this.application.initialize();
         root.dataset.swReady='spec';
     }

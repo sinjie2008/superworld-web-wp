@@ -14,7 +14,35 @@
       "display_format": "d/m/Y",
       "return_format": "Y-m-d",
       "first_day": 1
-    }
+    },
+    {
+      "key": "field_superworld_event_start_datetime",
+      "label": "Start date and time",
+      "name": "event_start_datetime",
+      "type": "date_time_picker",
+      "required": 0,
+      "conditional_logic": 0,
+      "display_format": "d/m/Y g:i a",
+      "return_format": "Y-m-d H:i:s",
+      "first_day": 1
+    },
+    {
+      "key": "field_superworld_event_end_datetime",
+      "label": "End date and time",
+      "name": "event_end_datetime",
+      "type": "date_time_picker",
+      "required": 0,
+      "conditional_logic": 0,
+      "display_format": "d/m/Y g:i a",
+      "return_format": "Y-m-d H:i:s",
+      "first_day": 1
+    },
+    {"key":"field_superworld_event_venue","label":"Venue","name":"event_venue","type":"text","required":0,"conditional_logic":0},
+    {"key":"field_superworld_event_booth","label":"Booth","name":"event_booth","type":"text","required":0,"conditional_logic":0},
+    {"key":"field_superworld_event_address","label":"Address","name":"event_address","type":"textarea","required":0,"conditional_logic":0,"rows":3,"new_lines":"br"},
+    {"key":"field_superworld_event_registration_url","label":"Registration URL","name":"event_registration_url","type":"url","required":0,"conditional_logic":0},
+    {"key":"field_superworld_event_status","label":"Event status","name":"event_status","type":"select","required":0,"conditional_logic":0,"choices":{"upcoming":"Upcoming","ongoing":"Ongoing","completed":"Completed","cancelled":"Cancelled"},"default_value":"upcoming","ui":1,"return_format":"value"},
+    {"key":"field_superworld_event_gallery","label":"Event gallery","name":"event_gallery","type":"gallery","required":0,"conditional_logic":0,"return_format":"id","preview_size":"medium","insert":"append","library":"all","min":0,"max":0,"mime_types":""}
   ],
   "location": [
     [{ "param": "post_type", "operator": "==", "value": "sw_event" }]

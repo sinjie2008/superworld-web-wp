@@ -22,9 +22,9 @@ final class Admin
 
     public function menu(): void
     {
-        add_submenu_page('tools.php', __('Inquiry Cart Submissions', 'superworld-core'), __('Inquiry Cart Submissions', 'superworld-core'), self::CAPABILITY, 'superworld-inquiries', fn() => $this->renderList('inquiry'));
-        add_submenu_page('tools.php', __('Support Form Submissions', 'superworld-core'), __('Support Form Submissions', 'superworld-core'), self::CAPABILITY, 'superworld-support', fn() => $this->renderList('support'));
-        add_submenu_page('tools.php', __('Form Settings', 'superworld-core'), __('Form Settings', 'superworld-core'), self::CAPABILITY, 'superworld-form-settings', [$this, 'renderSettings']);
+        add_submenu_page('superworld', __('Inquiry Cart Submissions', 'superworld-core'), __('Inquiry Cart Submissions', 'superworld-core'), self::CAPABILITY, 'superworld-inquiries', fn() => $this->renderList('inquiry'));
+        add_submenu_page('superworld', __('Support Form Submissions', 'superworld-core'), __('Support Form Submissions', 'superworld-core'), self::CAPABILITY, 'superworld-support', fn() => $this->renderList('support'));
+        add_submenu_page('superworld', __('Form Settings', 'superworld-core'), __('Form Settings', 'superworld-core'), self::CAPABILITY, 'superworld-form-settings', [$this, 'renderSettings']);
     }
 
     public function registerSettings(): void
@@ -55,6 +55,7 @@ final class Admin
             add_settings_error('superworld_forms_settings', 'invalid_recipients', __('Some invalid recipient addresses were removed.', 'superworld-core'), 'error');
         }
         return [
+            'turnstile' => Turnstile::sanitize($value['turnstile'] ?? null),
             'enabled' => !empty($value['enabled']),
             'recipients' => implode(', ', array_values(array_unique($valid))),
             'inquiry' => !empty($value['inquiry']),
@@ -66,7 +67,12 @@ final class Admin
     {
         $this->guardPage();
         $settings = wp_parse_args((array) get_option('superworld_forms_settings', []), ['enabled' => false, 'recipients' => '', 'inquiry' => true, 'support' => true]);
-        $this->template('admin-forms-settings.php', ['settings' => $settings]);
+        $turnstile = Turnstile::settings();
+        $configured = Turnstile::configured($turnstile);
+        if ($configured && !$turnstile['enabled']) {
+            wp_enqueue_script('superworld-turnstile', Turnstile::SCRIPT, [], null, true);
+        }
+        $this->template('admin-forms-settings.php', compact('settings', 'turnstile', 'configured'));
     }
 
     public function renderList(string $kind): void
@@ -274,7 +280,7 @@ final class Admin
 
     private function detailUrl(string $kind, int $id, string $notice = ''): string
     {
-        $url = add_query_arg(['page' => $kind === 'inquiry' ? 'superworld-inquiries' : 'superworld-support', 'submission' => $id], admin_url('tools.php'));
+        $url = add_query_arg(['page' => $kind === 'inquiry' ? 'superworld-inquiries' : 'superworld-support', 'submission' => $id], admin_url('admin.php'));
         return $notice ? add_query_arg('notice', $notice, $url) : $url;
     }
 

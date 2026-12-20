@@ -26,6 +26,12 @@ final class CatalogShortcodes
 
     public function catalog(array|string $attributes = []): string
     {
+        $read = fn() => $this->readCatalog($attributes);
+        return $this->api instanceof \Superworld\Core\Sync\ResilientApi ? $this->api->operation($read) : $read();
+    }
+
+    private function readCatalog(array|string $attributes): string
+    {
         $atts = shortcode_atts(['path' => ''], $attributes, 'superworld_catalog');
         $path = (string) $atts['path'];
         if (isset($_GET['sw_path'])) {
@@ -54,6 +60,12 @@ final class CatalogShortcodes
     }
 
     public function parts(array|string $attributes = []): string
+    {
+        $read = fn() => $this->readParts($attributes);
+        return $this->api instanceof \Superworld\Core\Sync\ResilientApi ? $this->api->operation($read) : $read();
+    }
+
+    private function readParts(array|string $attributes): string
     {
         $atts = shortcode_atts(['path' => '', 'per_page' => '10', 'inquiry_url' => ''], $attributes, 'superworld_parts');
         $args = ['path' => (string) $atts['path'], 'per_page' => $atts['per_page']];

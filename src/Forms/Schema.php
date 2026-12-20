@@ -23,18 +23,21 @@ final class Schema
 
     public static function maybeUpgrade(): void
     {
-        if (get_option(self::OPTION) !== self::VERSION) {
-            self::install();
-        }
+        \Superworld\Core\Core\Installer::maybeUpgrade();
     }
 
     public static function install(): bool|\WP_Error
     {
+        return \Superworld\Core\Core\Installer::install();
+    }
+
+    public static function definitions(): array
+    {
         global $wpdb;
-        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $definitions = [];
         $tables = self::tables($wpdb);
         $charset = $wpdb->get_charset_collate();
-        dbDelta("CREATE TABLE {$tables['submissions']} (
+        $definitions[] = "CREATE TABLE {$tables['submissions']} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             reference varchar(40) NOT NULL,
             kind varchar(16) NOT NULL,
@@ -61,8 +64,8 @@ final class Schema
             KEY kind_status (kind,status),
             KEY form_type (form_type),
             KEY email (email(191))
-        ) ENGINE=InnoDB $charset;");
-        dbDelta("CREATE TABLE {$tables['items']} (
+        ) ENGINE=InnoDB $charset;";
+        $definitions[] = "CREATE TABLE {$tables['items']} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             submission_id bigint(20) unsigned NOT NULL,
             product_id bigint(20) unsigned NOT NULL,
@@ -71,8 +74,8 @@ final class Schema
             snapshot longtext NOT NULL,
             PRIMARY KEY  (id),
             KEY submission_id (submission_id)
-        ) ENGINE=InnoDB $charset;");
-        dbDelta("CREATE TABLE {$tables['drafts']} (
+        ) ENGINE=InnoDB $charset;";
+        $definitions[] = "CREATE TABLE {$tables['drafts']} (
             session_hash char(64) NOT NULL,
             items longtext NOT NULL,
             created_at datetime NOT NULL,
@@ -80,25 +83,22 @@ final class Schema
             expires_at datetime NOT NULL,
             PRIMARY KEY  (session_hash),
             KEY expires_at (expires_at)
-        ) ENGINE=InnoDB $charset;");
-        dbDelta("CREATE TABLE {$tables['rates']} (
+        ) ENGINE=InnoDB $charset;";
+        $definitions[] = "CREATE TABLE {$tables['rates']} (
             bucket_hash char(64) NOT NULL,
             hits int(10) unsigned NOT NULL DEFAULT 0,
             expires_at datetime NOT NULL,
             PRIMARY KEY  (bucket_hash),
             KEY expires_at (expires_at)
-        ) ENGINE=InnoDB $charset;");
-        // Transactions are required: never report a usable migration on MyISAM.
-        foreach ($tables as $table) {
-            $row = $wpdb->get_row($wpdb->prepare('SHOW TABLE STATUS WHERE Name = %s', $table), ARRAY_A);
-            if (!is_array($row) || strcasecmp((string) ($row['Engine'] ?? ''), 'InnoDB') !== 0) {
-                return new \WP_Error('superworld_forms_schema', 'Form storage requires available InnoDB tables.', ['status' => 503]);
-            }
-        }
+        ) ENGINE=InnoDB $charset;";
+        return $definitions;
+    }
+
+    public static function installed(): void
+    {
         if (!wp_next_scheduled('superworld_forms_cleanup')) {
             wp_schedule_event(time() + HOUR_IN_SECONDS, 'hourly', 'superworld_forms_cleanup');
         }
         update_option(self::OPTION, self::VERSION, false);
-        return true;
     }
 }

@@ -7,6 +7,7 @@ use Superworld\Core\Core\Assets;
 use Superworld\Core\Core\ComponentKeys;
 use Superworld\Core\Core\Template;
 use Superworld\Core\Forms\FormConfig;
+use Superworld\Core\Forms\Turnstile;
 
 /** Forms use the same scoped, independently mountable islands as the product catalog. */
 final class FormShortcodes
@@ -31,7 +32,7 @@ final class FormShortcodes
 
     private function render(string $kind, array|string $attributes): string
     {
-        $atts = shortcode_atts(['key' => $kind, 'type' => 'general-inquiry'], $attributes, 'superworld_' . ($kind === 'inquiry' ? 'inquiry_cart' : 'support_form'));
+        $atts = shortcode_atts(['key' => $kind, 'type' => 'general-inquiry', 'image_placeholder' => '', 'mobile_placeholder' => ''], $attributes, 'superworld_' . ($kind === 'inquiry' ? 'inquiry_cart' : 'support_form'));
         $baseKey = is_string($atts['key']) && preg_match('/\A[a-z0-9_-]{1,40}\z/D', $atts['key']) ? $atts['key'] : $kind;
         $key = ComponentKeys::allocate($baseKey);
         $urls = [];
@@ -48,7 +49,11 @@ final class FormShortcodes
             'formConfig' => FormConfig::clientConfig(),
             'searchUrl' => home_url('/tools/spec-search/'),
             'attachmentMaxBytes' => 6 * 1024 * 1024,
+            'imagePlaceholder' => ProductComponents::localUrl($atts['image_placeholder'], ''),
+            'mobilePlaceholder' => ProductComponents::localUrl($atts['mobile_placeholder'], ''),
         ];
+        $challenge = Turnstile::client($kind);
+        if ($challenge !== null) $config['turnstile'] = $challenge;
         $this->assets->forms();
         return Template::render($kind === 'inquiry' ? 'inquiry-cart' : 'support-form', [
             'instance' => 'swf-' . wp_generate_uuid4(),

@@ -66,11 +66,10 @@ export class SpecificationSearchApplication {
     this.query.setInitialSelection(this.window.location.search);
     try {
       this.dom.cache();
+      this.dom["table-search"].value = this.state.table.query;
       this.events.bind();
       this.state.table.columns = defaultColumns();
-      this.renderer.resetTableInteraction();
-      this.renderer.renderRoots();
-      this.renderer.renderCategories("Loading...");
+      this.dom["page-size"].value = String(this.state.table.pageSize);
       this.renderer.renderSelectedFilters();
       this.renderer.renderFacets();
       this.renderer.renderResults();
@@ -102,6 +101,7 @@ export class SpecificationSearchApplication {
       products: this.state.products,
       resultTotal: this.state.resultTotal,
       rootId: this.state.rootId,
+      crossRootIds: this.state.crossRootIds,
       categoryIds: this.state.categoryIds,
       filters: this.state.filters,
       status: this.state.status,

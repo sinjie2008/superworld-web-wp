@@ -57,7 +57,7 @@
                 <div class="support-field"><label class="sr-only" for="<?= esc_attr($data['instance']) ?>-remarks">Overall remarks</label><textarea id="<?= esc_attr($data['instance']) ?>-remarks" name="remarks" maxlength="20000" required></textarea></div>
             </section>
             <div class="support-form-actions">
-                <label class="support-consent" for="<?= esc_attr($data['instance']) ?>-consent"><input id="<?= esc_attr($data['instance']) ?>-consent" name="consent" type="checkbox" required><span>Kindly consent to the terms and conditions.</span></label>
+                <label class="support-consent" for="<?= esc_attr($data['instance']) ?>-consent"><input id="<?= esc_attr($data['instance']) ?>-consent" name="consent" type="checkbox" required><span>Kindly consent to the <a href="<?= esc_url(home_url('/terms-of-use/')) ?>" target="_blank" rel="noopener">terms and conditions</a>.</span></label>
                 <button type="submit" data-form-submit>Submit</button>
             </div>
             <div class="sw-form-honeypot" aria-hidden="true"><label for="<?= esc_attr($data['instance']) ?>-website-confirm">Leave this field empty</label><input id="<?= esc_attr($data['instance']) ?>-website-confirm" name="website_confirm" type="text" tabindex="-1" autocomplete="off"></div>

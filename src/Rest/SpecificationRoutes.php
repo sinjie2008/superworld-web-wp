@@ -7,6 +7,7 @@ use Superworld\Core\Api\ProductApiInterface;
 use Superworld\Core\Api\RequestValidator;
 use Superworld\Core\Api\ApiError;
 use Superworld\Core\Api\AssetUrl;
+use Superworld\Core\Sync\ResilientApi;
 
 /** Public, read-only search operations. POST describes criteria, never a mutation. */
 final class SpecificationRoutes
@@ -74,13 +75,15 @@ final class SpecificationRoutes
         $result = $this->api->request($operation, $valid);
         if (!is_wp_error($result) && $operation === 'spec_products') {
             foreach ($result['items'] as &$item) {
-                $item['seriesImage'] = AssetUrl::resolve($item['seriesImage']);
+                $item['seriesImage'] = AssetUrl::managed($item['seriesImage']);
                 $item['pdfDownload'] = AssetUrl::resolve($item['pdfDownload']);
             }
             unset($item);
         }
         return is_wp_error($result) ? $result : new \WP_REST_Response([
             'success' => true, 'data' => $result, 'correlationId' => ApiError::correlationId(),
-        ], 200, ['Cache-Control' => 'no-store']);
+        ], 200, ['Cache-Control' => 'no-store',
+            'X-Superworld-Catalog-Revision' => $this->api instanceof ResilientApi ? $this->api->revision() : 'custom',
+            'X-Superworld-Catalog-Source' => $this->api instanceof ResilientApi && $this->api->usingSnapshot() ? 'snapshot' : 'upstream']);
     }
 }

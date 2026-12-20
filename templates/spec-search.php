@@ -3,6 +3,7 @@
 <section class="sw-spec container" data-section-id-preserve="">
     <div class="app-shell">
       <div class="content-column">
+        <?php if (!empty($data['config']['title'])): ?><header class="page-header"><div><h1><?= esc_html($data['config']['title']) ?></h1></div></header><?php endif; ?>
         
 
         <div id="<?= esc_attr($data['instance']) ?>-status-message" role="status" aria-live="polite" aria-busy="false" data-spec-id="status-message"></div>
@@ -44,7 +45,10 @@
         </section>
 
         <section class="section-block results-section" aria-labelledby="<?= esc_attr($data['instance']) ?>-results-title">
-          <h2 class="section-title results-title" id="<?= esc_attr($data['instance']) ?>-results-title" data-spec-id="results-title">Products</h2>
+          <div class="section-heading results-heading">
+            <h2 class="section-title" id="<?= esc_attr($data['instance']) ?>-results-title" data-spec-id="results-title">Products</h2>
+            <span class="badge badge-secondary" id="<?= esc_attr($data['instance']) ?>-result-count" data-spec-id="result-count">0 items</span>
+          </div>
 
           <div class="results-toolbar" aria-label="Product result controls">
             <label class="results-search-field" for="<?= esc_attr($data['instance']) ?>-table-search">
@@ -57,12 +61,6 @@
                 </svg>
               </span>
             </label>
-            <button class="btn results-search-button" id="<?= esc_attr($data['instance']) ?>-table-search-submit" type="button" data-spec-id="table-search-submit">
-              Search
-            </button>
-            <button class="btn results-inquiry-button" id="<?= esc_attr($data['instance']) ?>-inquiry-button" type="button" disabled="" data-spec-id="inquiry-button">
-              Inquiry
-            </button>
             <label class="results-page-size">
               <span>Show</span>
               <select class="form-select" id="<?= esc_attr($data['instance']) ?>-page-size" aria-label="Entries per page" data-spec-id="page-size">
@@ -73,14 +71,15 @@
               </select>
               <span>entries</span>
             </label>
+            <button class="btn results-search-button" id="<?= esc_attr($data['instance']) ?>-table-search-submit" type="button" data-spec-id="table-search-submit">
+              Search
+            </button>
+            <button class="btn results-inquiry-button" id="<?= esc_attr($data['instance']) ?>-inquiry-button" type="button" disabled="" data-spec-id="inquiry-button">
+              Inquiry
+            </button>
           </div>
 
-          <div class="results-instructions">
-            <p>
-              Choose the products you need, then submit your inquiry or download the specifications.
-            </p>
-            <span class="badge badge-info" id="<?= esc_attr($data['instance']) ?>-result-count" data-spec-id="result-count">0 items</span>
-          </div>
+          <p class="results-instructions">Choose the products you need, then submit your inquiry or download the specifications.</p>
 
           <div class="table-responsive">
             <table id="<?= esc_attr($data['instance']) ?>-results-table" role="table" aria-label="Product search results" data-spec-id="results-table">

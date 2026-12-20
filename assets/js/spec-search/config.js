@@ -1,6 +1,6 @@
 export const APP_CONFIG = Object.freeze({
   dataSource: "api",
-  defaultRootId: 1,
+  rootOrder: [],
   apiBaseUrl: "/",
   endpoints: Object.freeze({
     rootCategories: "/api/spec-search/root-categories/",

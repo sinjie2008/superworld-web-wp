@@ -154,10 +154,21 @@ export function validateFacetResponse(response) {
 
 export function validateProductResponse(response, input) {
     const valid = validateEnvelope(response, "products");
-    const { items, total } = valid.data;
+    const { items, total, pagination, column_keys: columns, inquiry_items: selections } = valid.data;
     expectContract(Array.isArray(items), "products.data.items", "array", items);
     expectContract(Number.isInteger(total) && total >= 0, "products.data.total", "non-negative integer", total);
-    expectContract(total === items.length, "products.data.total", "items.length", total);
+    if (input.table) {
+        const { page, pageSize } = input.table;
+        expectContract(pagination?.page === page && pagination?.per_page === pageSize,
+            "products.data.pagination", "the requested page and page size", pagination);
+        expectContract(items.length === Math.min(pageSize, Math.max(0, total - (page - 1) * pageSize)),
+            "products.data.items", "the requested page of results", items);
+        expectContract(Array.isArray(columns) && columns.every(key => typeof key === "string"), "products.data.column_keys", "string array", columns);
+        expectContract(Array.isArray(selections) && selections.every(selection => Number.isInteger(selection?.id)
+            && selection.id > 0 && typeof selection.sku === "string"), "products.data.inquiry_items", "exact part identities", selections);
+    } else {
+        expectContract(total === items.length, "products.data.total", "items.length", total);
+    }
 
     const selectedCategoryIds = new Set(input.categoryIds);
     const seenIds = new Set();

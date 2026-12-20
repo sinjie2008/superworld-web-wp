@@ -36,6 +36,10 @@ async function loadCatalogIndex(catalogTreeStore, signal) {
 function seriesUrlsById(index, config) {
   const urls = new Map();
   index.series.forEach((node) => {
+    if (config.routeUrls?.[node.path]) {
+      urls.set(node.id, new URL(config.routeUrls[node.path], location.href).href);
+      return;
+    }
     const url = new URL(config.catalogUrl, location.href);
     if (url.origin === location.origin && url.pathname === location.pathname) url.search = location.search;
     url.searchParams.set(config.catalogQueryKey, node.path);
@@ -97,10 +101,13 @@ export class ApiDataProvider {
     });
   }
 
-  getProducts({ categoryIds, filters, signal }) {
+  getProducts({ categoryIds, filters, rootId, table, inquiryIds = [], signal }) {
     return requestApi(this.config, this.window, this.fetch, "products", {
       method: "POST",
-      json: { category_ids: categoryIds, filters },
+      json: { category_ids: categoryIds, filters, ...(table ? {
+        root_id: rootId, pagination: { page: table.page, per_page: table.pageSize },
+        search: table.query, sort_key: table.sortKey, sort_direction: table.sortDirection, inquiry_ids: inquiryIds,
+      } : {}) },
       signal,
     });
   }
@@ -189,6 +196,9 @@ export class SpecificationSearchDataService {
     const normalized = {
       categoryIds: normalizeCategoryIds(input.categoryIds),
       filters: normalizeFilters(input.filters),
+      rootId: input.rootId,
+      table: input.table,
+      inquiryIds: input.inquiryIds,
       signal: input.signal,
     };
     const response = validateProductResponse(
@@ -203,7 +213,7 @@ export class SpecificationSearchDataService {
         await loadCatalogIndex(this.catalogTreeStore, normalized.signal), this.provider.config,
       );
     } catch (error) {
-      if (normalized.signal?.aborted) throw error;
+      if (normalized.signal?.aborted || error.code === 'catalog_source_changed') throw error;
     }
 
     return addSeriesUrls(response, urls);

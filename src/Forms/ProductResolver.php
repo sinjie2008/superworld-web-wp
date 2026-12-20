@@ -6,6 +6,7 @@ namespace Superworld\Core\Forms;
 use Superworld\Core\Api\AssetUrl;
 use Superworld\Core\Api\ProductApiInterface;
 use Superworld\Core\Api\RequestValidator;
+use Superworld\Core\Sync\ResilientApi;
 
 /** Resolves visitor identities exclusively through the configured read-only catalog. */
 final class ProductResolver
@@ -16,6 +17,16 @@ final class ProductResolver
     public function __construct(private ProductApiInterface $api) {}
 
     public function categories(): array|\WP_Error
+    {
+        $read = function () {
+            $this->responses = [];
+            $this->requestBudget = 250;
+            return $this->readCategories();
+        };
+        return $this->api instanceof ResilientApi ? $this->api->operation($read) : $read();
+    }
+
+    private function readCategories(): array|\WP_Error
     {
         $roots = $this->request('spec_roots');
         if (is_wp_error($roots)) {
@@ -76,11 +87,22 @@ final class ProductResolver
 
     public function resolve(array $identities): array|\WP_Error
     {
+        $read = function () use ($identities) {
+            $this->responses = [];
+            $this->requestBudget = 250;
+            return $this->readResolve($identities);
+        };
+        return $this->api instanceof ResilientApi ? $this->api->operation($read) : $read();
+    }
+
+    private function readResolve(array $identities): array|\WP_Error
+    {
         if (!array_is_list($identities) || count($identities) > 100) {
             return self::invalid('Select no more than 100 products.', 'items');
         }
         $items = [];
         $snapshotBytes = 0;
+        $requested = [];
         foreach ($identities as $identity) {
             if (!is_array($identity) || !isset($identity['id']) || self::positiveInteger($identity['id']) === null) {
                 return self::invalid('A valid product ID is required.', 'items');
@@ -102,37 +124,43 @@ final class ProductResolver
                     return self::invalid('The product categories are invalid.', 'items');
                 }
             }
-            if ($path !== '') {
-                $item = $this->fromPath($id, $sku, $path);
-            } elseif ($category !== null) {
-                $item = $this->fromCategory($id, $sku, (int) $category);
-            } elseif ($categoryIds !== []) {
-                $data = $this->request('spec_products', ['category_ids' => array_values(array_unique(array_map('intval', $categoryIds))), 'filters' => []]);
-                if (is_wp_error($data)) {
-                    return $data;
-                }
-                $matches = array_values(array_filter($data['items'], static fn(array $product): bool => $product['id'] === $id && ($sku === '' || $product['sku'] === $sku)));
-                if (count($matches) !== 1) {
-                    return self::invalid('This product is unavailable in the selected categories.', 'items');
-                }
-                $item = $this->fromCategory($id, $sku, (int) $matches[0]['categoryId']);
-            } elseif ($sku !== '') {
-                $search = $this->request('search', ['q' => $sku]);
-                if (is_wp_error($search)) {
-                    return $search;
-                }
-                $matches = array_values(array_filter($search['parts'], static fn(array $part): bool => $part['id'] === $id && $part['sku'] === $sku));
-                if (count($matches) !== 1) {
-                    return self::invalid('This product is unavailable. Select it again from the catalog.', 'items');
-                }
-                $item = $this->fromPath($id, $sku, $matches[0]['series']['path']);
+            $requested[] = ['id' => $id, 'quantity' => $quantity, 'sku' => $sku, 'path' => $path,
+                'category' => $category === null ? null : (int) $category, 'categoryIds' => array_map('intval', $categoryIds)];
+        }
+        if ($requested === []) {
+            return [];
+        }
+        $search = $this->request('search', ['part_ids' => array_values(array_unique(array_column($requested, 'id')))]);
+        if (is_wp_error($search)) {
+            $data = $search->get_error_data();
+            $needsExact = array_filter($requested, static fn (array $item): bool => $item['path'] === '' || $item['sku'] === '');
+            if (!is_array($data) || ($data['status'] ?? 0) < 500 || !($this->api instanceof ResilientApi) || $needsExact !== []) {
+                return $search;
+            }
+        }
+        $snapshot = is_wp_error($search);
+        $partsById = $snapshot ? [] : array_column($search['parts'], null, 'id');
+        foreach ($requested as $identity) {
+            $id = $identity['id'];
+            if ($snapshot) {
+                $item = $this->fromPath($id, $identity['sku'], $identity['path']);
             } else {
-                return self::invalid('Select this product again from its catalog category.', 'items');
+                $part = $partsById[$id] ?? null;
+                $series = $part['series'] ?? null;
+                if ($series === null || ($identity['sku'] !== '' && $identity['sku'] !== $part['sku'])
+                    || ($identity['path'] !== '' && $identity['path'] !== $series['path'])
+                    || ($identity['path'] === '' && !$this->matchesCategory($identity, $series['parentId'] ?? null))) {
+                    return self::invalid('This product selection has changed or is unavailable. Select it again from the catalog.', 'items');
+                }
+                $item = $this->fromPath($id, $part['sku'], $series['path']);
             }
             if (is_wp_error($item)) {
                 return $item;
             }
-            $item['quantity'] = $quantity;
+            $item['quantity'] = $identity['quantity'];
+            if ($snapshot || ($this->api instanceof ResilientApi && $this->api->usingSnapshot())) {
+                $item['catalogSource'] = 'snapshot';
+            }
             $size = strlen(Repository::encode($item));
             $snapshotBytes += $size;
             if ($size > 262144 || $snapshotBytes > 2097152) {
@@ -147,36 +175,10 @@ final class ProductResolver
         return array_values($items);
     }
 
-    private function fromCategory(int $id, string $sku, int $categoryId): array|\WP_Error
+    private function matchesCategory(array $identity, ?int $category): bool
     {
-        $data = $this->request('spec_products', ['category_ids' => [$categoryId], 'filters' => []]);
-        if (is_wp_error($data)) {
-            return $data;
-        }
-        foreach ($data['items'] as $product) {
-            if ($product['id'] === $id && ($sku === '' || $sku === $product['sku'])) {
-                $snapshot = $this->specSnapshot($product);
-                // The tree supplies the canonical path and lets us retain complete field labels/metadata.
-                $tree = $this->request('tree');
-                if (is_wp_error($tree)) {
-                    return $tree;
-                }
-                $series = self::findNode($tree, (int) $product['seriesId']);
-                if ($series !== null && $series['type'] === 'series') {
-                    $full = $this->fromPath($id, $product['sku'], $series['path']);
-                    if (is_wp_error($full)) {
-                        return $full;
-                    }
-                    $snapshot = array_replace($snapshot, $full);
-                    $snapshot['categoryId'] = $product['categoryId'];
-                    $snapshot['category'] = $product['category'];
-                    $snapshot['image'] = AssetUrl::resolve($product['seriesImage']);
-                    $snapshot['pdf'] = AssetUrl::resolve($product['pdfDownload']);
-                }
-                return $snapshot;
-            }
-        }
-        return self::invalid('This product is unavailable in the selected category.', 'items');
+        return ($identity['category'] === null || $identity['category'] === $category)
+            && ($identity['categoryIds'] === [] || in_array($category, $identity['categoryIds'], true));
     }
 
     private function fromPath(int $id, string $sku, string $path): array|\WP_Error
@@ -209,17 +211,17 @@ final class ProductResolver
                         $dimensions[$field['label']] = $value;
                     }
                 }
-                $image = '';
-                $pdf = '';
-                foreach ($series['metadata'] as $metadata) {
-                    if ($metadata['type'] === 'file') {
-                        if (preg_match('/image|photo|picture/i', $metadata['key'] . ' ' . $metadata['label']) === 1) {
-                            $image = AssetUrl::resolve($metadata['value']);
-                        } elseif (preg_match('/pdf|data.?sheet|download/i', $metadata['key'] . ' ' . $metadata['label']) === 1) {
-                            $pdf = AssetUrl::resolve($metadata['value']);
-                        }
-                    }
+                $metadata = array_column($series['metadata'], 'value', 'key');
+                $spq = $part['values']['spq'] ?? $part['values']['acf.spq'] ?? null;
+                if ($spq === '' || $spq === null) {
+                    $spq = ($metadata['series_spq_per_reel'] ?? '') ?: ($metadata['tape_chip_per_reel'] ?? null);
                 }
+                if ($spq !== '' && $spq !== null) {
+                    $specifications = array_filter($specifications, static fn ($key): bool => strcasecmp(trim((string) $key), 'SPQ') !== 0, ARRAY_FILTER_USE_KEY);
+                    $specifications['SPQ'] = $spq;
+                }
+                $image = self::productMedia($part, $series, ['product_image', 'part_product_image', 'series_product_image']);
+                $pdf = self::productMedia($part, $series, ['product_spec', 'part_product_spec', 'series_product_spec']);
                 $breadcrumb = $series['breadcrumb'];
                 $category = count($breadcrumb) >= 2 ? $breadcrumb[count($breadcrumb) - 2] : null;
                 return [
@@ -227,8 +229,10 @@ final class ProductResolver
                     'description' => $part['description'] ?? '', 'path' => $path,
                     'seriesId' => $series['resource']['id'], 'series' => $series['resource']['name'],
                     'categoryId' => $category['id'] ?? $series['resource']['parentId'], 'category' => $category['name'] ?? '',
+                    'categoryPath' => array_values(array_filter(array_column(array_slice($breadcrumb, 0, -1), 'name'))),
                     'specifications' => $specifications, 'dimensions' => $dimensions, 'values' => $part['values'],
                     'fields' => $data['fields'], 'metadata' => $series['metadata'], 'image' => $image, 'pdf' => $pdf,
+                    'spq' => $spq === '' ? null : $spq,
                 ];
             }
             $arguments['page']++;
@@ -236,32 +240,17 @@ final class ProductResolver
         return self::invalid('This product could not be resolved. Select it again from the catalog with its part number.', 'items');
     }
 
-    private function specSnapshot(array $product): array
+    private static function productMedia(array $part, array $series, array $keys): string
     {
-        $specifications = $product;
-        foreach (['id', 'sku', 'name', 'series', 'seriesId', 'category', 'categoryId', 'seriesImage', 'pdfDownload'] as $key) {
-            unset($specifications[$key]);
-        }
-        return [
-            'id' => $product['id'], 'sku' => $product['sku'], 'name' => $product['name'], 'description' => $product['description'] ?? '',
-            'path' => '', 'categoryId' => $product['categoryId'], 'category' => $product['category'],
-            'seriesId' => $product['seriesId'], 'series' => $product['series'], 'specifications' => $specifications,
-            'dimensions' => [], 'image' => AssetUrl::resolve($product['seriesImage']), 'pdf' => AssetUrl::resolve($product['pdfDownload']),
-        ];
-    }
-
-    private static function findNode(array $nodes, int $id): ?array
-    {
-        foreach ($nodes as $node) {
-            if ($node['id'] === $id) {
-                return $node;
-            }
-            $found = self::findNode($node['children'] ?? [], $id);
-            if ($found !== null) {
-                return $found;
+        foreach ([$part['media'] ?? [], $series['media'] ?? []] as $media) {
+            foreach ($keys as $key) {
+                $url = AssetUrl::managed($media[$key] ?? '');
+                if ($url !== '') {
+                    return $url;
+                }
             }
         }
-        return null;
+        return '';
     }
 
     private function request(string $operation, array $arguments = []): array|\WP_Error

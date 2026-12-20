@@ -21,7 +21,7 @@ final class SpecificationShortcode
 
     public function render(array|string $attributes = []): string
     {
-        $atts = shortcode_atts(['key' => 'spec', 'inquiry_url' => '', 'catalog_url' => '', 'catalog_key' => 'products'], $attributes, 'superworld_spec_search');
+        $atts = shortcode_atts(['key' => 'spec', 'inquiry_url' => '', 'catalog_url' => '', 'catalog_key' => 'products', 'title' => ''], $attributes, 'superworld_spec_search');
         $baseKey = is_string($atts['key']) && preg_match('/\A[a-z0-9_-]{1,40}\z/D', $atts['key']) ? $atts['key'] : 'spec';
         $key = ComponentKeys::allocate($baseKey);
         $this->count++;
@@ -48,6 +48,9 @@ final class SpecificationShortcode
             'inquiryUrl' => ProductComponents::localUrl($atts['inquiry_url'], home_url('/inquiry/')),
             'catalogUrl' => ProductComponents::localUrl($atts['catalog_url'], get_permalink() ?: home_url('/')),
             'catalogQueryKey' => 'swc_' . $catalogKey . '_path',
+            'routeUrls' => apply_filters('superworld_core/catalog_route_urls', []),
+            'rootOrder' => apply_filters('superworld_core/spec_root_order', []),
+            'title' => is_string($atts['title']) ? wp_strip_all_tags($atts['title']) : '',
         ]]);
     }
 }

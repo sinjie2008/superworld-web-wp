@@ -1,6 +1,7 @@
 export function parseQuerySelection(search) {
   const params = new URLSearchParams(search);
-  const rootId = Number(params.get("root"));
+  const rootIds = [...new Set(params.getAll("root").map(Number))]
+    .filter(id => Number.isInteger(id) && id > 0);
   const categoryIds = Array.from(
     new Set(
       params
@@ -29,7 +30,9 @@ export function parseQuerySelection(search) {
   });
 
   return {
-    rootId: Number.isInteger(rootId) && rootId > 0 ? rootId : null,
+    query: params.get("q") ?? "",
+    rootId: rootIds.length === 1 ? rootIds[0] : null,
+    crossRootIds: rootIds.length > 1 ? rootIds : [],
     categoryIds,
     filters: Object.fromEntries(filterValues),
     inquiryProductIds,
@@ -48,9 +51,12 @@ export function selectAvailableFilters(requestedFilters, facets) {
   );
 }
 
-export function buildQueryString(rootId, categoryIds, filters, inquiryProductIds = []) {
+export function buildQueryString(rootScope, categoryIds, filters, inquiryProductIds = []) {
   const params = new URLSearchParams();
-  if (Number.isInteger(rootId) && rootId > 0) params.set("root", String(rootId));
+  const roots = Array.isArray(rootScope) ? rootScope : [rootScope];
+  for (const id of new Set(roots)) {
+    if (Number.isInteger(id) && id > 0) params.append("root", String(id));
+  }
   categoryIds.forEach((categoryId) => params.append("category", String(categoryId)));
   Object.entries(filters).forEach(([key, values]) => {
     values.forEach((value) => params.append(`filter.${key}`, value));
@@ -66,59 +72,84 @@ export class SpecificationSearchQuery {
     this.initialSelection = parseQuerySelection("");
     this.config = config;
     this.assets = config.assets;
+    this.prefix = config.allowLegacyQuery === false ? config.queryPrefix : "";
+    this.exactScope = false;
   }
 
   setInitialSelection(search) {
     const all = new URLSearchParams(search);
     const scoped = new URLSearchParams();
+    const publicKeys = [...all.keys()].some(key => this.selectionKey(key));
+    // Earlier WordPress links scoped selections to the widget. Import those
+    // only when the primary widget has no public selection of its own.
     all.forEach((value, key) => {
       if (this.ownsKey(key)) scoped.append(key.slice(this.config.queryPrefix.length), value);
     });
-    this.initialSelection = parseQuerySelection(scoped.size ? scoped.toString() : this.config.allowLegacyQuery ? search : "");
+    const selection = this.prefix || !publicKeys ? scoped : all;
+    this.initialSelection = parseQuerySelection(selection);
+    const query = all.get(this.prefix + "q") ?? scoped.get("q") ?? "";
+    this.initialSelection.query = query;
+    this.state.table.query = query;
+    this.exactScope = !this.prefix && all.get("catalog_scope") === "exact";
   }
 
   ownsKey(key) {
-    if (!key.startsWith(this.config.queryPrefix)) return false;
-    const suffix = key.slice(this.config.queryPrefix.length);
-    return ["root", "category", "inquiry"].includes(suffix) || suffix.startsWith("filter.");
+    const prefix = this.config.queryPrefix;
+    if (!prefix || !key.startsWith(prefix)) return false;
+    const suffix = key.slice(prefix.length);
+    return suffix === "q" || this.selectionKey(suffix);
+  }
+
+  selectionKey(key) {
+    return ["root", "category", "inquiry"].includes(key) || key.startsWith("filter.");
+  }
+
+  rootScope() {
+    return this.state.crossRootIds.length ? this.state.crossRootIds : this.state.rootId;
+  }
+
+  selection() {
+    return new URLSearchParams(buildQueryString(
+      this.rootScope(),
+      this.state.categoryIds,
+      this.state.filters,
+      [...this.state.inquiryProductSkus.keys()],
+    ));
   }
 
   buildInquiryUrl() {
-    const queryString = buildQueryString(
-      this.state.rootId,
-      this.state.categoryIds,
-      this.state.filters,
-      [...this.state.inquiryProductIds],
-    );
-    const params = new URLSearchParams(queryString);
-    const productsById = new Map(this.state.products.map((product) => [product.id, product]));
-    this.state.inquiryProductIds.forEach((id) => {
-      const sku = productsById.get(id)?.sku;
+    const params = this.selection();
+    for (const sku of this.state.inquiryProductSkus.values()) {
       if (sku) params.append("sku", sku);
-    });
+    }
     const url = new URL(this.config.inquiryUrl, this.window.location.href);
-    Array.from(url.searchParams.keys()).forEach(key => {
-      if (["root", "category", "inquiry", "sku"].includes(key) || key.startsWith("filter.")) url.searchParams.delete(key);
-    });
+    for (const key of [...url.searchParams.keys()]) {
+      if (this.selectionKey(key) || key === "sku") url.searchParams.delete(key);
+    }
     params.forEach((value, key) => url.searchParams.append(key, value));
     return url.href;
   }
 
+  syncSearch(url = new URL(this.window.location.href)) {
+    const key = this.prefix + "q";
+    const { query } = this.state.table;
+    if (query.trim()) url.searchParams.set(key, query);
+    else url.searchParams.delete(key);
+    if (url.href !== this.window.location.href) {
+      this.window.history.replaceState(this.window.history.state, "", url.href);
+    }
+  }
+
   sync() {
     const url = new URL(this.window.location.href);
-    Array.from(url.searchParams.keys()).forEach((key) => {
-      if (this.ownsKey(key)) {
-        url.searchParams.delete(key);
-      }
-    });
-    new URLSearchParams(
-      buildQueryString(
-        this.state.rootId,
-        this.state.categoryIds,
-        this.state.filters,
-        Array.from(this.state.inquiryProductIds),
-      ),
-    ).forEach((value, key) => url.searchParams.append(this.config.queryPrefix + key, value));
-    this.window.history.replaceState(null, "", url.href);
+    for (const key of [...url.searchParams.keys()]) {
+      if (this.ownsKey(key) || (!this.prefix && this.selectionKey(key))) url.searchParams.delete(key);
+    }
+    if (this.exactScope) {
+      url.searchParams.delete("catalog_scope");
+      this.exactScope = false;
+    }
+    this.selection().forEach((value, key) => url.searchParams.append(this.prefix + key, value));
+    this.syncSearch(url);
   }
 }

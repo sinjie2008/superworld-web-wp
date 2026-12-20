@@ -1,0 +1,73 @@
+/* Elementor's document wrappers must preserve the reference's normal flow. */
+body.sw-website { margin: 0; background: var(--paper, #fff); }
+.sw-website .elementor-location-header,
+.sw-website .elementor-location-footer,
+.sw-website .elementor-location-header .e-con,
+.sw-website .elementor-location-footer .e-con,
+.sw-website .elementor-widget-html,
+.sw-website .elementor-widget-shortcode,
+.sw-website .elementor-widget-html > .elementor-widget-container,
+.sw-website .elementor-widget-shortcode > .elementor-widget-container,
+.sw-website .elementor-shortcode { display: contents; }
+.sw-website main.sw-reference-document { display: block; width: 100%; max-width: none; margin: 0; padding: 0; gap: 0; }
+@media (min-width: 1025px) {
+  /* The form island contains its margins; the source's adjacent margins collapse. */
+  .sw-website main.support-page .sw-forms-island .support-form > .support-form-section:first-child { margin-top: 0; }
+}
+.sw-website div.sw-reference-document { display: contents; }
+.sw-website .carousel-track > .elementor,
+.sw-website .news-grid > .elementor,
+.sw-website .news-list > .elementor,
+.sw-website .event-list > .elementor { display: contents; }
+.sw-website .sw-reference-document > .e-con-inner { display: contents; }
+.sw-website .sw-reference-document > .elementor-element { --widgets-spacing: 0; margin: 0; }
+.sw-website .sw-reference-document .elementor-widget { --kit-widget-spacing: 0; margin-block-end: 0; }
+.sw-website .elementor-location-header .elementor-widget-container,
+.sw-website .elementor-location-footer .elementor-widget-container { display: contents; }
+.sw-website .elementor-widget .swc-ew { width: 100%; }
+.sw-website .news-filters select { width: 100%; }
+.sw-website .pagination a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--line); padding: 8px 14px; color: var(--ink); background: var(--paper); text-decoration: none; }
+.sw-website .pagination a.is-active { background: var(--ink); color: var(--paper); }
+.sw-website [hidden] { display: none !important; }
+.sw-website .sw-legal-note { padding: 24px 0; }
+.sw-website .sw-confirmation-reference { margin-top: 20px; }
+.sw-website .sw-confirmation-reference:empty { display: none; }
+.sw-website .sw-download-unavailable { opacity: .55; cursor: not-allowed; }
+.sw-website .event-filters { margin-block: 24px; }
+.sw-website .news-event-table a.button { white-space: normal; }
+/* Match the reference validation tab and image frames at responsive breakpoints. */
+@media (min-width: 821px) and (max-width: 950px) {
+  .sw-website .swc-ew-validation__tabs { grid-template-columns: 1fr; }
+  .sw-website .swc-ew-validation .swc-ew-validation__tab { border-right: 0; border-bottom: 1px solid var(--line); }
+  .sw-website .swc-ew-validation .swc-ew-validation__tab:last-child { border-bottom: 0; }
+}
+@media (min-width: 561px) and (max-width: 820px) {
+  .sw-website .swc-ew-validation__tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); margin-bottom: 24px; }
+  .sw-website .swc-ew-validation .swc-ew-validation__tab { display: flex; align-items: center; gap: 12px; border-bottom: 0; border-right: 1px solid var(--line); }
+  .sw-website .swc-ew-validation .swc-ew-validation__tab:last-child { border-right: 0; }
+}
+@media (max-width: 820px) {
+  .sw-website .swc-ew-validation__visual { border: 1px solid var(--line); }
+}
+@media (max-width: 560px) {
+  .sw-website .swc-ew-validation .swc-ew-validation__tab { display: flex; align-items: flex-start; gap: 28px; border: 1px solid var(--line); }
+  .sw-website .swc-ew-validation .swc-ew-validation__tab:last-child { border-bottom: 1px solid var(--line); }
+}
+/* Retain reference link decoration and validation label emphasis in Elementor. */
+.sw-website .company-page .company-product-carousel .link-arrow { text-decoration: underline; text-underline-offset: 4px; }
+.sw-website .swc-ew-validation .swc-ew-validation__small-label { font-weight: 600; }
+/* Event archive titles remain visible on desktop; calendar keeps reference styling. */
+@media (min-width: 1025px) {
+  .sw-website.post-type-archive-sw_event .news-event-table .news-event-name { display: block; margin: var(--space-2) 0 0; }
+}
+/* Preserve the reference product-carousel link treatment on the home page. */
+.sw-website .home-page [data-carousel="home-products"] .media-card-footer .link-arrow { text-decoration: underline; text-underline-offset: 4px; }
+.sw-website .application-index-page [data-carousel="app-products"] .media-card-footer .link-arrow { text-decoration: underline; text-underline-offset: 4px; }
+.sw-website main.support-page { padding-bottom: 58px; }
+/* The reference's generic #app .regions rule otherwise outranks native media rules. */
+@media (max-width: 1024px) {
+  #app .locations-page .swc-ew-locations__regions { gap: 24px 16px; }
+}
+@media (max-width: 560px) {
+  #app .locations-page .swc-ew-locations__regions { gap: 32px 16px; }
+}

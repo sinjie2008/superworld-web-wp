@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace Superworld\Core\Core;
 
-use Superworld\Core\Api\CacheService;
-use Superworld\Core\Api\ProductApiClient;
+use Superworld\Core\Sync\Connection;
+use Superworld\Core\Sync\ResilientApi;
 use Superworld\Core\Api\ProductApiInterface;
 use Superworld\Core\Controllers\DiagnosticsController;
 use Superworld\Core\Elementor\Integration;
@@ -17,7 +17,6 @@ use Superworld\Core\Shortcodes\CatalogShortcodes;
 use Superworld\Core\Shortcodes\ProductComponents;
 use Superworld\Core\Shortcodes\SpecificationShortcode;
 use Superworld\Core\Shortcodes\FormShortcodes;
-use Superworld\Core\Forms\Schema;
 use Superworld\Core\Forms\Repository;
 use Superworld\Core\Forms\Attachments;
 use Superworld\Core\Forms\Routes;
@@ -28,11 +27,17 @@ final class Plugin
 {
     public function register(): void
     {
+        Installer::maybeUpgrade();
+        \Superworld\Core\Website\AdminMenu::register();
+        \Superworld\Core\Website\Website::register();
+        \Superworld\Core\PublicRoutes\Module::register();
+        self::syncAdmin()->register();
         $api = self::api();
         $assets = new Assets();
         EditorialPostTypes::register();
         EditorialFields::register();
         Integration::register();
+        \Superworld\Core\Elementor\Native\Module::register();
         $assets->registerHooks();
         (new CatalogShortcodes($api, $assets))->register();
         (new ProductComponents($assets))->register();
@@ -40,7 +45,8 @@ final class Plugin
         (new CatalogRoutes($api))->register();
         (new SpecificationRoutes($api))->register();
         (new DiagnosticsController($api))->register();
-        add_action('init', [Schema::class, 'maybeUpgrade'], 5);
+
+        if (get_option(Installer::ERROR) && !Installer::formsReady()) return;
         (new FormShortcodes($assets))->register();
         (new Routes($api))->register();
         $submissions = new Repository();
@@ -51,19 +57,32 @@ final class Plugin
 
     public static function api(): ProductApiInterface
     {
-        $mode = defined('SUPERWORLD_API_MODE') ? SUPERWORLD_API_MODE : 'live';
-        // Fixtures are an explicit development capability, never an outage fallback.
-        if ($mode === 'fixture' && wp_get_environment_type() !== 'production') {
+        static $instances = [];
+        $connection = Connection::active();
+        $legacy = $connection->mode === 'legacy';
+        if ($legacy && defined('SUPERWORLD_API_MODE') && SUPERWORLD_API_MODE === 'fixture'
+            && wp_get_environment_type() !== 'production') {
             $api = new FixtureProductApi(SUPERWORLD_CORE_PATH . 'tests/fixtures/public-api-v1/');
-        } else {
-            $base = defined('SUPERWORLD_PRODUCT_API_BASE_URL') ? (string) SUPERWORLD_PRODUCT_API_BASE_URL : '';
-            $private = defined('SUPERWORLD_ALLOW_PRIVATE_API') && SUPERWORLD_ALLOW_PRIVATE_API === true
-                && wp_get_environment_type() !== 'production';
-            $specStyle = defined('SUPERWORLD_SPEC_SEARCH_ROUTE_STYLE')
-                && SUPERWORLD_SPEC_SEARCH_ROUTE_STYLE === 'php' ? 'php' : 'directory';
-            $api = new ProductApiClient($base, new CacheService(), 8, $private, $specStyle);
+            $filter = apply_filters('superworld_core/api', $api);
+            return $filter instanceof ProductApiInterface ? $filter : $api;
         }
-        $custom = apply_filters('superworld_core/api', $api);
-        return $custom instanceof ProductApiInterface ? $custom : $api;
+        $key = $connection->store()->source() . ':' . $connection->mode . ':' . $connection->timeout . ':' . $connection->cooldown;
+        if (!isset($instances[$key])) {
+            $client = $connection->client($legacy);
+            $filtered = apply_filters('superworld_core/api', $client);
+            $instances[$key] = new ResilientApi($filtered instanceof ProductApiInterface ? $filtered : $client,
+                $connection->store(), $connection);
+        }
+        return $instances[$key];
+    }
+
+    public static function syncService(): \Superworld\Core\Sync\SyncService
+    {
+        return new \Superworld\Core\Sync\SyncService(Connection::active());
+    }
+
+    public static function syncAdmin(): \Superworld\Core\Sync\Admin
+    {
+        return new \Superworld\Core\Sync\Admin();
     }
 }

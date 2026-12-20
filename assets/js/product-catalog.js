@@ -1,3 +1,4 @@
+import { bindRevision, revisionOf } from './catalog-api.js';
 // Route aliases ported from the read-only reference; data comes from WordPress.
 
 // These aliases are URL configuration. Names, IDs, counts and series still come from /api/tree.
@@ -129,13 +130,17 @@ export class CatalogTreeStore {
   }
 
   async load({ signal } = {}) {
-    if (this.index && Date.now() - this.loadedAt < this.maxAgeMs) return this.index;
+    if (this.index && Date.now() - this.loadedAt < this.maxAgeMs) {
+      bindRevision(signal, this.revision);
+      return this.index;
+    }
     if (this.pendingSignal?.aborted) this.pending = null;
     if (!this.pending) {
       this.pendingSignal = signal;
       const pending = this.api
         .tree({ signal })
         .then((tree) => {
+          this.revision = revisionOf(signal);
           this.index = buildCatalogIndex(tree);
           this.loadedAt = Date.now();
           return this.index;
@@ -145,7 +150,9 @@ export class CatalogTreeStore {
         });
       this.pending = pending;
     }
-    return this.pending;
+    const index = await this.pending;
+    bindRevision(signal, this.revision);
+    return index;
   }
 }
 

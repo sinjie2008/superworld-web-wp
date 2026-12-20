@@ -1,0 +1,22 @@
+{
+  "key": "group_superworld_news",
+  "title": "Superworld News Details",
+  "fields": [
+    {"key":"field_superworld_news_featured","label":"Featured","name":"featured","type":"true_false","instructions":"Mark this news item for featured placement.","required":0,"conditional_logic":0,"ui":1,"default_value":0,"ui_on_text":"Featured","ui_off_text":"Standard"},
+    {"key":"field_superworld_news_priority","label":"Display priority","name":"priority","type":"number","instructions":"Optional ordering priority; lower values appear first when priority sorting is used.","required":0,"conditional_logic":0,"min":0,"step":1,"default_value":0},
+    {"key":"field_superworld_news_file","label":"Resource file","name":"news_file","type":"file","required":0,"conditional_logic":0,"return_format":"id","library":"all","mime_types":""},
+    {"key":"field_superworld_news_api_path","label":"API path","name":"api_path","type":"text","instructions":"Optional source path associated with this news item.","required":0,"conditional_logic":0,"maxlength":500},
+    {"key":"field_superworld_news_cta_label","label":"Call to action label","name":"cta_label","type":"text","required":0,"conditional_logic":0,"maxlength":120},
+    {"key":"field_superworld_news_cta_url","label":"Call to action URL","name":"cta_url","type":"url","required":0,"conditional_logic":0}
+  ],
+  "location": [[{"param":"post_type","operator":"==","value":"sw_news"}]],
+  "menu_order": 2,
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "instruction_placement": "label",
+  "hide_on_screen": "",
+  "active": true,
+  "show_in_rest": true,
+  "description": "News-specific editorial fields."
+}

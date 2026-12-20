@@ -1,0 +1,238 @@
+{
+  "localAssets": [
+    "brand-responsive.png",
+    "automotive-map.webp",
+    "server-map.webp",
+    "a4k-product.webp",
+    "poppins-400.woff2",
+    "poppins-600.woff2",
+    "poppins-700.woff2",
+    "inter-400.woff2",
+    "inter-500.woff2",
+    "inter-600.woff2",
+    "social.webp",
+    "world-map.webp"
+  ],
+  "placeholders": [
+    "320x130",
+    "390x530",
+    "768x530",
+    "1440x780",
+    "320x220",
+    "350x420",
+    "328x382",
+    "800x420",
+    "560x420",
+    "1320x560",
+    "560x320",
+    "280x160",
+    "840x480",
+    "1120x640",
+    "320x420",
+    "800x450",
+    "420x148",
+    "820x420",
+    "300x201",
+    "342x292",
+    "704x360",
+    "360x250",
+    "200x100",
+    "660x322",
+    "300x220",
+    "310x168",
+    "86x64",
+    "430x152",
+    "1320x420",
+    "86x66",
+    "80x80",
+    "248x134",
+    "560x292",
+    "72x72",
+    "250x194",
+    "154x86"
+  ],
+  "assetTypes": {
+    "320x130": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3634
+    },
+    "390x530": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 4104
+    },
+    "768x530": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3912
+    },
+    "1440x780": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3294
+    },
+    "320x220": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3754
+    },
+    "350x420": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3363
+    },
+    "328x382": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 4625
+    },
+    "800x420": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3630
+    },
+    "560x420": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3324
+    },
+    "1320x560": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 4313
+    },
+    "560x320": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3955
+    },
+    "280x160": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3338
+    },
+    "840x480": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3735
+    },
+    "1120x640": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3337
+    },
+    "320x420": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3386
+    },
+    "800x450": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3527
+    },
+    "420x148": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2691
+    },
+    "820x420": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3782
+    },
+    "300x201": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2420
+    },
+    "342x292": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3507
+    },
+    "704x360": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3278
+    },
+    "360x250": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3723
+    },
+    "200x100": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2920
+    },
+    "660x322": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 4105
+    },
+    "300x220": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2707
+    },
+    "310x168": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3182
+    },
+    "86x64": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2078
+    },
+    "430x152": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3051
+    },
+    "1320x420": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3915
+    },
+    "86x66": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2393
+    },
+    "80x80": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2529
+    },
+    "248x134": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2831
+    },
+    "560x292": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 3822
+    },
+    "72x72": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 1509
+    },
+    "250x194": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2664
+    },
+    "154x86": {
+      "extension": "svg",
+      "contentType": "image/svg+xml; charset=utf-8",
+      "bytes": 2257
+    }
+  },
+  "reusedAssets": true,
+  "failures": []
+}

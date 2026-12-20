@@ -223,7 +223,7 @@ final class Attachments
         $base = $documentRoot !== false && $documentRoot !== '' ? dirname($documentRoot) : dirname(rtrim(ABSPATH, '/\\'), 2);
         $directory = defined('SUPERWORLD_FORMS_PRIVATE_DIR') ? (string) SUPERWORLD_FORMS_PRIVATE_DIR
             : $base . '/superworld-private/' . substr(hash('sha256', ABSPATH . home_url('/')), 0, 20);
-        if (!path_is_absolute($directory) || str_contains($directory, "\0")) {
+        if (str_contains($directory, "\0") || !path_is_absolute(str_replace('/', DIRECTORY_SEPARATOR, $directory))) {
             return self::unavailable();
         }
         if ($create && !is_dir($directory) && !wp_mkdir_p($directory)) {

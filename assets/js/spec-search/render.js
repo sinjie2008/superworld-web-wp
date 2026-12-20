@@ -25,11 +25,24 @@ export function displayFieldLabel(value) {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-export function defaultColumns() {
-  return productColumns([]);
+function appendHeadingText(element, label) {
+  for (const part of String(label).split(/(\([^)]*\))/g)) {
+    if (part.startsWith("(")) {
+      const unit = document.createElement("span");
+      unit.className = "swc-unit-case";
+      unit.textContent = part;
+      element.append(unit);
+    } else {
+      element.append(document.createTextNode(part));
+    }
+  }
 }
 
-export function productColumns(products) {
+export function defaultColumns() {
+  return productColumns();
+}
+
+export function productColumns(columnKeys = []) {
   const fixedSpecKeys = new Set(
     FIXED_PRODUCT_SPEC_COLUMNS.flatMap((column) => column.sourceKeys),
   );
@@ -47,10 +60,8 @@ export function productColumns(products) {
     ...fixedSpecKeys,
   ]);
   const dynamicKeys = new Set();
-  products.forEach((product) => {
-    Object.keys(product).forEach((key) => {
-      if (!excluded.has(key)) dynamicKeys.add(key);
-    });
+  columnKeys.forEach((key) => {
+    if (!excluded.has(key)) dynamicKeys.add(key);
   });
 
   const fixedColumns = FIXED_PRODUCT_SPEC_COLUMNS.map(
@@ -126,63 +137,23 @@ export class SpecificationSearchRenderer {
   }
 
   resetTableInteraction() {
-    this.state.table.query = "";
     this.state.table.sortKey = null;
     this.state.table.sortDirection = "asc";
     this.state.table.page = 1;
     this.state.table.pageSize = 10;
-    this.state.inquiryProductIds.clear();
-    this.dom["table-search"].value = "";
+    this.state.inquiryProductSkus.clear();
+    this.state.pendingInquiryProductIds = [];
     this.dom["page-size"].value = "10";
   }
 
   deriveTableRows() {
-    const query = this.state.table.query.trim().toLocaleLowerCase();
-    const searchableColumns = this.state.table.columns.filter(
-      (column) => column.searchable,
-    );
-    const filtered = query
-      ? this.state.products.filter((product) =>
-          String(product.series || "").toLocaleLowerCase().includes(query) ||
-          searchableColumns.some((column) =>
-            String(column.value(product)).toLocaleLowerCase().includes(query),
-          ),
-        )
-      : this.state.products.slice();
-
-    const sortColumn = this.state.table.columns.find(
-      (column) => column.key === this.state.table.sortKey && column.sortable,
-    );
-    if (sortColumn) {
-      const direction = this.state.table.sortDirection === "desc" ? -1 : 1;
-      const collator = new Intl.Collator(undefined, {
-        numeric: true,
-        sensitivity: "base",
-      });
-      filtered.sort(
-        (left, right) =>
-          direction *
-          collator.compare(
-            String(sortColumn.value(left)),
-            String(sortColumn.value(right)),
-          ),
-      );
-    }
-
-    const pageCount = Math.max(
-      1,
-      Math.ceil(filtered.length / this.state.table.pageSize),
-    );
-    if (this.state.table.page > pageCount) this.state.table.page = pageCount;
-    const startIndex = (this.state.table.page - 1) * this.state.table.pageSize;
+    const total = this.state.resultTotal;
+    const pageSize = this.state.table.pageSize;
     return {
-      filtered,
-      pageRows: filtered.slice(
-        startIndex,
-        startIndex + this.state.table.pageSize,
-      ),
-      pageCount,
-      startIndex,
+      total,
+      pageRows: this.state.products,
+      pageCount: Math.max(1, Math.ceil(total / pageSize)),
+      startIndex: (this.state.table.page - 1) * pageSize,
     };
   }
 
@@ -193,13 +164,14 @@ export class SpecificationSearchRenderer {
       : current.filter((item) => item !== value);
     if (this.state.filters[key].length === 0) delete this.state.filters[key];
     this.state.table.page = 1;
-    this.state.inquiryProductIds.clear();
+    this.state.inquiryProductSkus.clear();
+    this.state.pendingInquiryProductIds = [];
     this.query.sync();
     this.renderSelectedFilters();
     void this.actions.loadProducts();
   }
 
-  isSafeResourceUrl(value, allowedDataPrefix = "") {
+  isSafeResourceUrl(value) {
     if (!value) return false;
     try {
       const parsed = new URL(value, window.location.href);
@@ -213,7 +185,6 @@ export class SpecificationSearchRenderer {
 
   setStatus(message, mode = "idle") {
     this.state.status = mode;
-    this.dom["clear-filters"].disabled = mode === "loading" || this.state.categoryIds.length === 0;
     this.state.error = mode === "error" ? message : null;
     this.dom["status-message"].replaceChildren();
     this.dom["status-message"].classList.toggle("error", mode === "error");
@@ -253,6 +224,11 @@ export class SpecificationSearchRenderer {
       return;
     }
 
+    if (this.state.crossRootIds.length) {
+      const scope = this.state.roots.filter(root => this.state.crossRootIds.includes(root.id));
+      this.appendMutedMessage(container, "Selected: " + scope.map(root => root.name).join(" + "));
+    }
+
     this.state.roots.forEach((root) => {
       const label = document.createElement("label");
       label.className = "form-check";
@@ -265,9 +241,13 @@ export class SpecificationSearchRenderer {
         "change",
         () => {
           this.state.rootId = root.id;
+          this.state.crossRootIds = [];
+          this.state.table.page = 1;
+          this.renderRoots();
           this.state.categoryIds = [];
           this.state.filters = {};
-          this.state.inquiryProductIds.clear();
+          this.state.inquiryProductSkus.clear();
+          this.state.pendingInquiryProductIds = [];
           this.query.sync();
           void this.actions.loadCategories(root.id);
         },
@@ -464,7 +444,13 @@ export class SpecificationSearchRenderer {
       content.className = "product-cell";
       const image = document.createElement("img");
       image.className = "series-image";
-      image.src = this.query.assets + "placeholder-80x80.svg";
+      const fallback = this.query.assets + "placeholder-80x80.svg";
+      if (this.isSafeResourceUrl(product.seriesImage)) {
+        image.addEventListener("error", () => { image.src = fallback; }, { once: true });
+        image.src = product.seriesImage;
+      } else {
+        image.src = fallback;
+      }
       image.alt = product.series || "Series image";
       image.width = 80;
       image.height = 80;
@@ -488,7 +474,7 @@ export class SpecificationSearchRenderer {
       return;
     }
     if (column.kind === "pdf") {
-      if (this.isSafeResourceUrl(value, "data:application/pdf")) {
+      if (this.isSafeResourceUrl(value)) {
         const link = document.createElement("a");
         link.className = "btn btn-sm btn-outline-secondary";
         link.href = value;
@@ -525,8 +511,9 @@ export class SpecificationSearchRenderer {
     button.addEventListener(
       "click",
       () => {
+        if (this.state.scopeLoading) return;
         this.state.table.page = page;
-        this.renderTable();
+        void this.actions.loadProducts();
       },
       { signal },
     );
@@ -587,7 +574,7 @@ export class SpecificationSearchRenderer {
   }
 
   renderInquiryAction() {
-    const count = this.state.inquiryProductIds.size;
+    const count = this.state.inquiryProductSkus.size;
     this.dom["inquiry-button"].disabled = count === 0;
     this.dom["inquiry-button"].textContent =
       count > 0 ? `Inquiry (${count})` : "Inquiry";
@@ -602,7 +589,7 @@ export class SpecificationSearchRenderer {
     const activePageLabel = this.dom.pagination.contains(activeElement)
       ? activeElement.getAttribute("aria-label") || activeElement.textContent
       : null;
-    const { filtered, pageRows, pageCount, startIndex } =
+    const { total, pageRows, pageCount, startIndex } =
       this.deriveTableRows();
     this.dom.tableHead.replaceChildren();
     this.dom.tableBody.replaceChildren();
@@ -639,7 +626,7 @@ export class SpecificationSearchRenderer {
         );
         button.setAttribute("aria-label", `Sort by ${column.title}`);
         const text = document.createElement("span");
-        text.textContent = column.title;
+        appendHeadingText(text, column.title);
         const icon = document.createElement("span");
         icon.className = "sort-icon";
         icon.setAttribute("aria-hidden", "true");
@@ -652,6 +639,7 @@ export class SpecificationSearchRenderer {
         button.addEventListener(
           "click",
           () => {
+            if (this.state.scopeLoading) return;
             if (this.state.table.sortKey === column.key) {
               this.state.table.sortDirection =
                 this.state.table.sortDirection === "asc" ? "desc" : "asc";
@@ -660,13 +648,13 @@ export class SpecificationSearchRenderer {
               this.state.table.sortDirection = "asc";
             }
             this.state.table.page = 1;
-            this.renderTable();
+            void this.actions.loadProducts();
           },
           { signal },
         );
         header.append(button);
       } else {
-        header.textContent = column.title;
+        appendHeadingText(header, column.title);
       }
       headerRow.append(header);
     });
@@ -680,7 +668,7 @@ export class SpecificationSearchRenderer {
       cell.setAttribute("role", "cell");
       cell.className = "empty-cell";
       cell.colSpan = this.state.table.columns.length + 1;
-      cell.textContent = "No products found.";
+      cell.textContent = this.state.productResponseReady ? "No products found." : "";
       row.append(cell);
       this.dom.tableBody.append(row);
     } else {
@@ -692,7 +680,7 @@ export class SpecificationSearchRenderer {
         selectCell.className = "inquiry-select-column";
         const selectInput = document.createElement("input");
         selectInput.type = "checkbox";
-        selectInput.checked = this.state.inquiryProductIds.has(product.id);
+        selectInput.checked = this.state.inquiryProductSkus.has(product.id);
         selectInput.setAttribute(
           "aria-label",
           `Select ${product.sku || product.series || "product"} for inquiry`,
@@ -702,8 +690,8 @@ export class SpecificationSearchRenderer {
           "change",
           () => {
             if (selectInput.checked)
-              this.state.inquiryProductIds.add(product.id);
-            else this.state.inquiryProductIds.delete(product.id);
+              this.state.inquiryProductSkus.set(product.id, product.sku);
+            else this.state.inquiryProductSkus.delete(product.id);
             if (selectInput.checked) {
               this.dom.root.dispatchEvent(new CustomEvent('superworld:selection', {
                 bubbles: true, detail: { items: [{ id: product.id, sku: product.sku, categoryId: product.categoryId }], selected: true },
@@ -734,17 +722,11 @@ export class SpecificationSearchRenderer {
 
     this.renderInquiryAction();
 
-    const visibleStart = filtered.length === 0 ? 0 : startIndex + 1;
-    const visibleEnd =
-      filtered.length === 0
-        ? 0
-        : Math.min(startIndex + this.state.table.pageSize, filtered.length);
-    const filteredSuffix = this.state.table.query.trim()
-      ? ` (filtered from ${this.state.products.length} total entries)`
-      : "";
+    const visibleStart = pageRows.length ? startIndex + 1 : 0;
+    const visibleEnd = pageRows.length ? startIndex + pageRows.length : 0;
     this.dom["table-info"].textContent =
-      `Showing ${visibleStart} to ${visibleEnd} of ${filtered.length} entries${filteredSuffix}`;
-    this.renderPagination(pageCount, filtered.length);
+      `Showing ${visibleStart} to ${visibleEnd} of ${total} entries`;
+    this.renderPagination(pageCount, total);
     if (activeSortKey) {
       [...this.dom.tableHead.querySelectorAll("th")]
         .find((header) => header.dataset.column === activeSortKey)

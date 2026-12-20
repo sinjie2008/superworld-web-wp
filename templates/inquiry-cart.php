@@ -5,7 +5,7 @@
             <h1>INQUIRY CART SUMMARY</h1>
             <div class="inquiry-title-actions"><button type="button" data-form-back>Back</button><button class="cart-remove" type="button" data-cart-actions data-cart-clear hidden>Clear cart</button></div>
         </div>
-        <div class="inquiry-summary">
+        <div class="inquiry-summary swn-cart-parity">
             <div class="inquiry-summary-header">
                 <span aria-hidden="true"></span><h2>Product Details</h2><strong>Quantity</strong>
             </div>
@@ -22,7 +22,7 @@
                     <textarea id="<?= esc_attr($data['instance']) ?>-remarks" name="remarks" maxlength="20000"></textarea>
                 </div>
                 <div class="section-heading">
-                    <label class="inquiry-consent" for="<?= esc_attr($data['instance']) ?>-consent"><input id="<?= esc_attr($data['instance']) ?>-consent" name="consent" type="checkbox" required> I consent to the terms and conditions.</label>
+                    <label class="inquiry-consent" for="<?= esc_attr($data['instance']) ?>-consent"><input id="<?= esc_attr($data['instance']) ?>-consent" name="consent" type="checkbox" required> <span>I consent to the <a href="<?= esc_url(home_url('/terms-of-use/')) ?>" target="_blank" rel="noopener">terms and conditions</a>.</span></label>
                     <button class="button wide" type="submit" data-form-submit disabled>Submit</button>
                 </div>
                 <div class="sw-form-honeypot" aria-hidden="true"><label for="<?= esc_attr($data['instance']) ?>-website-confirm">Leave this field empty</label><input id="<?= esc_attr($data['instance']) ?>-website-confirm" name="website_confirm" type="text" tabindex="-1" autocomplete="off"></div>

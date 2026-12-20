@@ -46,10 +46,15 @@
     .sw-series-fragment > .a4k-section { padding-top: 0; }
     .a4k-section > h2 { font-size: var(--font-size-section-title); }
     .family-icon, .family-icon span { min-width: 0; }
+    .category-index-icon {
+        border-color: transparent;
+        img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    }
     .section { padding: var(--section-space) 0; }
     .section-sm { padding: var(--section-space-small) 0; }
     .section-heading { align-items: flex-start; gap: var(--space-6); margin-bottom: var(--space-8); }
     .a4k-table-wrap th { font-size: var(--font-size-caption); text-transform: uppercase; letter-spacing: .04em; }
+    .swc-unit-case { text-transform: none; }
     .a4k-table-wrap td { font-size: var(--font-size-table); line-height: var(--line-height-compact); }
     .a4k-table-tools input { height: var(--form-control-height); min-height: var(--form-control-height); }
     .product-family-page .table-wrap button:disabled { opacity: 1; white-space: normal; }
@@ -58,4 +63,327 @@
     }
     @media(max-width:820px) { .category-columns,.family-icons { grid-template-columns: repeat(2,1fr); } }
     @media(max-width:560px) { .category-columns,.family-icons { grid-template-columns: minmax(0,1fr); } }
+}
+@keyframes swc-heading-hint {
+    to { visibility: hidden; }
+}
+
+.swn-catalog-presentation {
+    .sw-api-island img.product-thumb,
+    .a4k-product-media .a4k-media-panel img,
+    .a4k-part-image,
+    .product-release-carousel img {
+        filter: none;
+    }
+
+    .sw-api-view.product-group-page .family-icon img.product-thumb {
+        object-fit: contain;
+    }
+
+    .product-index-page :is(h2, h3):has(.product-heading-hint) {
+        position: relative;
+    }
+
+    .product-heading-hint {
+        position: absolute;
+        left: 0;
+        bottom: calc(100% + 8px);
+        z-index: 1;
+        padding: 4px 8px;
+        border-radius: 4px;
+        background: #203362;
+        color: white;
+        font-size: 12px;
+        line-height: 1.25;
+        font-weight: 600;
+        white-space: nowrap;
+        pointer-events: none;
+        animation: swc-heading-hint 4s step-end forwards;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 10px;
+            border: 4px solid transparent;
+            border-top-color: #203362;
+        }
+    }
+}
+
+.swn-catalog-presentation .product-group-page {
+    .anchor-nav .anchor-nav-track a:is(.is-active, [aria-current="location"]) {
+        color: #fff;
+        background-color: #50c177;
+    }
+
+    .product-family[data-reference-anchor$="_magnetic_components"] {
+        background-color: #f5f7fa;
+    }
+
+    .section-heading > [data-catalog-series-count] {
+        font-weight: 600;
+    }
+
+    [data-swc-family-banner] > picture,
+    [data-swc-family-banner] > picture > img {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    [data-swc-family-banner] > picture > img {
+        object-fit: cover;
+    }
+}
+
+.swn-catalog-presentation .product-family-page {
+    .table-wrap thead th {
+        background-color: #4c77bb;
+        color: #fff;
+    }
+
+    .table-wrap tbody tr:nth-child(even) {
+        background-color: #f5f7fa;
+    }
+
+    .table-wrap tbody td:last-child a.button:not(:hover) {
+        background-color: #50c177;
+        color: #fff;
+    }
+}
+
+.swn-catalog-presentation.a4k-page {
+    .a4k-section-nav-wrap {
+        top: calc(var(--swc-series-header-bottom, 134px) + 16px);
+    }
+
+    @media (max-width: 1024px) {
+        .a4k-section-nav-wrap {
+            top: calc(var(--swc-series-header-bottom, 73px) + 16px);
+        }
+    }
+
+    .a4k-section-nav button:is(.is-active, [aria-current="location"]),
+    [data-a4k-search-action]:not(:hover),
+    .a4k-table-wrap td[data-label="Download"] a.button:not(:hover) {
+        background-color: #50c177;
+        color: #fff;
+    }
+
+    button.a4k-primary:not(:hover) {
+        // The shared series stylesheet declares this button background as important.
+        background-color: #4c77bb !important;
+        color: #fff;
+    }
+
+    .a4k-table-wrap tbody tr:nth-child(even) {
+        background-color: #f5f7fa;
+    }
+}
+
+.swn-catalog-presentation .product-release-carousel {
+    .media-card,
+    .media-card > [data-swc-release-image] {
+        background-color: #f7f7f7;
+    }
+
+    [data-swc-release-image] > img {
+        object-fit: scale-down;
+    }
+
+    .carousel-controls > button:is([data-prev], [data-next]) {
+        background-color: transparent;
+
+        &:hover:not(:disabled) {
+            background-color: #111;
+            color: #fff;
+        }
+    }
+
+    .carousel-controls > button[data-prev]::before,
+    .carousel-controls > button[data-next]::after {
+        position: static;
+        flex: 0 0 8px;
+    }
+
+    @media (max-width: 1024px) {
+        .carousel-track .slide {
+            flex: 0 0 min(324px, calc(100% - 48px));
+            min-width: 0;
+        }
+    }
+}
+
+.swn-catalog-presentation .a4k-spec-filters {
+    margin-bottom: 16px;
+
+    summary {
+        width: fit-content;
+        min-height: 44px;
+        padding: 10px 0;
+        cursor: pointer;
+    }
+
+    .a4k-spec-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
+        gap: 12px;
+        padding: 8px 0;
+    }
+
+    label {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    select {
+        width: 100%;
+    }
+}
+
+#main-content.swn-catalog-presentation.sw-series-layout {
+    [hidden] { display: none !important; }
+
+    // Suppress old placeholder values while the route's public response is loading.
+    &:not([data-series-bound]) :is(.a4k-compliance, .a4k-summary-grid, #downloads, .a4k-selection-cta span.button),
+    &[data-series-bound] .a4k-section > .swn-catalog-engineering-figure {
+        display: none;
+    }
+
+    .a4k-media-panel.is-active {
+        background: white;
+        padding-top: 20px;
+    }
+
+    .a4k-intro > p > strong { font-weight: 600; }
+    .a4k-intro h2[data-series-extra] { font-size: 18px; margin: 6px 0 0; }
+
+    .a4k-compliance, .a4k-summary-grid, .a4k-spec-mini {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1px;
+        background: #1d1d1d;
+        min-width: 0;
+
+        > div {
+            min-width: 0;
+            flex: 1 1 calc(25% - 1px);
+            border: 0;
+            background: white;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 560px) {
+            > div { flex-basis: calc(50% - 1px); }
+        }
+    }
+
+    .a4k-compliance > div:first-child { background: #f5f7fa; }
+    .a4k-compliance > div:not(:first-child) > span {
+        display: grid;
+        font-size: 11px;
+        line-height: 1.25;
+        color: #555;
+        text-transform: uppercase;
+    }
+    .a4k-compliance span strong { font-size: 12px; color: #111; }
+
+    .a4k-summary-grid, .a4k-spec-mini {
+        > div {
+            background: #4c77bb;
+            color: white;
+            &:first-child { background: #50c177; }
+            > :is(span, b) { color: inherit; }
+        }
+    }
+
+    .a4k-summary-grid {
+        @media (min-width: 1025px) {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            > div { flex: 1 0 11rem; }
+        }
+    }
+
+    .a4k-section-nav button[hidden] { display: none; }
+    .a4k-section-nav button:not(.is-active, :hover) { background: transparent; }
+    .a4k-table-wrap th .swc-unit-case { text-transform: uppercase; }
+    .a4k-selection-status { margin: 0 0 16px; }
+    .a4k-table-tools:has([data-a4k-losses][hidden]) {
+        @media (min-width: 1025px) { grid-template-columns: minmax(0, 1fr) auto auto; }
+    }
+    .a4k-compare-bar a.a4k-primary:not(:hover) {
+        background-color: #4c77bb !important;
+        color: white;
+    }
+
+    #physical, #specifications, #soldering { background-color: white; }
+    #performance-curves, #tape-reel {
+        background-color: #f5f7fa;
+        box-shadow: 0 0 0 100vmax #f5f7fa;
+        clip-path: inset(0 -100vmax);
+    }
+    .a4k-two-col > article:not([hidden]):only-child,
+    .a4k-two-col:has(> article[hidden]) > article:not([hidden]) { grid-column: 1 / -1; }
+    .a4k-series-drawing {
+        // The native figure reset otherwise removes the space above drawings.
+        margin: 14px 0 !important;
+        img {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            height: auto;
+            margin-inline: auto;
+            filter: none;
+        }
+    }
+    #physical .a4k-series-drawing {
+        margin-bottom: 0 !important;
+        display: grid;
+        place-items: center;
+        min-height: 280px;
+        border: 1px solid #1d1d1d;
+        background: white;
+        padding: 24px;
+        text-align: center;
+        color: #555;
+    }
+    #performance-curves .swn-catalog-figure-list > .a4k-series-drawing {
+        margin: 0 !important;
+        &:last-child { margin-bottom: 14px !important; }
+    }
+    .a4k-section article:is(.a4k-info-card,.a4k-diagram-card) {
+        background: white;
+        ul { display: grid; gap: 10px; padding-left: 20px; }
+    }
+    .a4k-dimensions {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 6px 16px;
+        margin: 12px 0 0;
+        text-align: left;
+        dd { margin: 0; overflow-wrap: anywhere; }
+    }
+    #enquiry { border-bottom: 0; }
+    .a4k-selection-cta {
+        background: #f5f7fa;
+        color: #111;
+        :is(h2,p) { color: #111; }
+        a.button {
+            background-color: #50c177;
+            color: white;
+            border-color: white;
+            &[data-series-spec] { background-color: #4077be; }
+            &:hover { background-color: #111; }
+        }
+    }
+}
+
+/* Keep the sticky catalog navigation aligned with the hero and content. */
+.swn-catalog-presentation .sw-api-island > .sw-api-view:is(.product-group-page, .product-family-page) > .anchor-nav {
+  box-sizing: border-box;
+  width: var(--container-width);
+  margin-inline: auto;
 }

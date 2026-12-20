@@ -1,0 +1,1192 @@
+{
+  "systems": [
+    {
+      "key": "server",
+      "title": "AI/HPC Server",
+      "image": "",
+      "image_alt": "AI/HPC Server application system diagram"
+    },
+    {
+      "key": "router",
+      "title": "Router",
+      "image": "",
+      "image_alt": "Router application system diagram"
+    },
+    {
+      "key": "settopbox",
+      "title": "Set Top Box",
+      "image": "",
+      "image_alt": "Set Top Box application system diagram"
+    }
+  ],
+  "applications": [
+    {
+      "key": "server-cpu",
+      "system_key": "server",
+      "title": "CPU / GPU VRM",
+      "type": "Processor and accelerator power area",
+      "description": "High-current, low-voltage rails for CPU, GPU, ASIC, and AI accelerator loads.",
+      "design_need": "High current density, low DCR, fast transient response, EMI control, and thermal stability for AI compute power stages.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "server-gpu",
+      "system_key": "server",
+      "title": "AI Accelerator Module",
+      "type": "GPU / AI accelerator power and signal area",
+      "description": "Supports GPU, accelerator card, HBM, and high-density AI compute board requirements.",
+      "design_need": "High-current power delivery, tight thermal margin, low loss, compact PCB\n                        layout, and EMI suppression for dense AI modules.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "server-dcdc",
+      "system_key": "server",
+      "title": "High-Current DC-DC Converter",
+      "type": "Board-level power conversion",
+      "description": "Stable conversion support for AI server power distribution and point-of-load rails.",
+      "design_need": "Efficient power conversion, stable inductance, low DCR, and thermal\n                        reliability under continuous AI workloads.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "server-lan",
+      "system_key": "server",
+      "title": "High-Speed LAN / Ethernet Interface",
+      "type": "Data interface filtering",
+      "description": "Supports high-speed data movement between AI servers, storage, and network fabrics.",
+      "design_need": "Clean interface signal path, isolation, common mode noise filtering, and EMI\n                        control.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "server-storage",
+      "system_key": "server",
+      "title": "NVMe Storage / SSD",
+      "type": "High-speed storage power area",
+      "description": "Supports high-speed storage and data loading paths used in AI training and inference systems.",
+      "design_need": "Stable storage power, low-noise operation, and EMI suppression for\n                        high-speed storage interfaces.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "server-adapter",
+      "system_key": "server",
+      "title": "Network Adapter / NIC",
+      "type": "High-speed network adapter area",
+      "description": "Supports external network adapters, accelerator interconnect cards, and high-throughput AI data paths.",
+      "design_need": "Power conversion stability, EMI reduction, and interface filtering for\n                        high-bandwidth network cards.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "router-acdc",
+      "system_key": "router",
+      "title": "AC-DC Converter",
+      "type": "Input power conversion",
+      "description": "AC-DC conversion support for router power input.",
+      "design_need": "Power conversion support, EMI control, and compact transformer selection.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "router-dcdc",
+      "system_key": "router",
+      "title": "DC-DC Converter",
+      "type": "Internal power conversion",
+      "description": "DC-DC power stability for router circuits.",
+      "design_need": "Power stability and compact conversion support.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "router-wifi",
+      "system_key": "router",
+      "title": "WiFi Module",
+      "type": "Wireless communication area",
+      "description": "RF and module power support.",
+      "design_need": "RF stability and compact power support.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "router-ethernet",
+      "system_key": "router",
+      "title": "Ethernet Interface",
+      "type": "Wired data interface",
+      "description": "Ethernet interface filtering and EMI suppression.",
+      "design_need": "Common mode noise filtering and interface stability.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "stb-interface",
+      "system_key": "settopbox",
+      "title": "Interface",
+      "type": "Signal and connection area",
+      "description": "Interface EMI control and power support.",
+      "design_need": "Signal clarity, EMI suppression, and interface noise filtering.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "stb-dcdc",
+      "system_key": "settopbox",
+      "title": "DC-DC Converter",
+      "type": "Internal power conversion",
+      "description": "Stable DC-DC conversion inside set top box circuits.",
+      "design_need": "Stable power conversion and EMI control.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "stb-signal",
+      "system_key": "settopbox",
+      "title": "Signal Processor",
+      "type": "Signal processing area",
+      "description": "Signal processor EMI and power conversion support.",
+      "design_need": "Signal clarity and compact power support.",
+      "image": "",
+      "link": "/tools/spec-search"
+    },
+    {
+      "key": "stb-rf",
+      "system_key": "settopbox",
+      "title": "RF Tuner",
+      "type": "RF tuning area",
+      "description": "RF tuning and signal support.",
+      "design_need": "RF stability, noise suppression, and signal tuning support.",
+      "image": "",
+      "link": "/tools/spec-search"
+    }
+  ],
+  "mappings": [
+    {
+      "key": "server-cpu-map-1",
+      "system_key": "server",
+      "app_key": "server-cpu",
+      "component": "Molded Power Inductors",
+      "description": "High-current VRM power support",
+      "image": ""
+    },
+    {
+      "key": "server-cpu-map-2",
+      "system_key": "server",
+      "app_key": "server-cpu",
+      "component": "Trans-Inductor Voltage Regulator Inductor",
+      "description": "Fast transient support for multiphase VRM",
+      "image": ""
+    },
+    {
+      "key": "server-cpu-map-3",
+      "system_key": "server",
+      "app_key": "server-cpu",
+      "component": "Power Bead",
+      "description": "Power noise suppression and low-DCR support",
+      "image": ""
+    },
+    {
+      "key": "server-cpu-map-4",
+      "system_key": "server",
+      "app_key": "server-cpu",
+      "component": "Planar Inductors",
+      "description": "Converter support",
+      "image": ""
+    },
+    {
+      "key": "server-cpu-map-5",
+      "system_key": "server",
+      "app_key": "server-cpu",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression around processor power rails",
+      "image": ""
+    },
+    {
+      "key": "server-gpu-map-1",
+      "system_key": "server",
+      "app_key": "server-gpu",
+      "component": "Molded Power Inductors",
+      "description": "High-current AI accelerator and HBM rail support",
+      "image": ""
+    },
+    {
+      "key": "server-gpu-map-2",
+      "system_key": "server",
+      "app_key": "server-gpu",
+      "component": "Trans-Inductor Voltage Regulator Inductor",
+      "description": "Fast transient support for GPU and AI accelerator VRM",
+      "image": ""
+    },
+    {
+      "key": "server-gpu-map-3",
+      "system_key": "server",
+      "app_key": "server-gpu",
+      "component": "Power Bead",
+      "description": "Power-path noise suppression in dense AI boards",
+      "image": ""
+    },
+    {
+      "key": "server-gpu-map-4",
+      "system_key": "server",
+      "app_key": "server-gpu",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression component",
+      "image": ""
+    },
+    {
+      "key": "server-dcdc-map-1",
+      "system_key": "server",
+      "app_key": "server-dcdc",
+      "component": "Molded Power Inductors",
+      "description": "High-current DC-DC conversion support",
+      "image": ""
+    },
+    {
+      "key": "server-dcdc-map-2",
+      "system_key": "server",
+      "app_key": "server-dcdc",
+      "component": "Semi-Shielded Power Inductors",
+      "description": "Stable DC-DC conversion support",
+      "image": ""
+    },
+    {
+      "key": "server-dcdc-map-3",
+      "system_key": "server",
+      "app_key": "server-dcdc",
+      "component": "Shielded Power Inductors",
+      "description": "Stable power conversion support",
+      "image": ""
+    },
+    {
+      "key": "server-dcdc-map-4",
+      "system_key": "server",
+      "app_key": "server-dcdc",
+      "component": "Planar Inductors",
+      "description": "Power conversion support",
+      "image": ""
+    },
+    {
+      "key": "server-dcdc-map-5",
+      "system_key": "server",
+      "app_key": "server-dcdc",
+      "component": "Ferrite Chip Beads",
+      "description": "Power rail EMI suppression",
+      "image": ""
+    },
+    {
+      "key": "server-lan-map-1",
+      "system_key": "server",
+      "app_key": "server-lan",
+      "component": "LAN Transformers",
+      "description": "LAN interface support",
+      "image": ""
+    },
+    {
+      "key": "server-lan-map-2",
+      "system_key": "server",
+      "app_key": "server-lan",
+      "component": "Common Mode Chokes",
+      "description": "LAN and Ethernet interface filtering",
+      "image": ""
+    },
+    {
+      "key": "server-lan-map-3",
+      "system_key": "server",
+      "app_key": "server-lan",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression component",
+      "image": ""
+    },
+    {
+      "key": "server-storage-map-1",
+      "system_key": "server",
+      "app_key": "server-storage",
+      "component": "Ferrite Chip Beads",
+      "description": "Storage circuit EMI support",
+      "image": ""
+    },
+    {
+      "key": "server-storage-map-2",
+      "system_key": "server",
+      "app_key": "server-storage",
+      "component": "Semi-Shielded Power Inductors",
+      "description": "Storage power support",
+      "image": ""
+    },
+    {
+      "key": "server-storage-map-3",
+      "system_key": "server",
+      "app_key": "server-storage",
+      "component": "Shielded Power Inductors",
+      "description": "Stable storage power conversion",
+      "image": ""
+    },
+    {
+      "key": "server-adapter-map-1",
+      "system_key": "server",
+      "app_key": "server-adapter",
+      "component": "Power Converter Transformers",
+      "description": "Adapter power conversion support",
+      "image": ""
+    },
+    {
+      "key": "server-adapter-map-2",
+      "system_key": "server",
+      "app_key": "server-adapter",
+      "component": "Common Mode Chokes",
+      "description": "Network interface noise filtering",
+      "image": ""
+    },
+    {
+      "key": "server-adapter-map-3",
+      "system_key": "server",
+      "app_key": "server-adapter",
+      "component": "Ferrite Chip Beads",
+      "description": "Adapter EMI support",
+      "image": ""
+    },
+    {
+      "key": "router-acdc-map-1",
+      "system_key": "router",
+      "app_key": "router-acdc",
+      "component": "Power Converter Transformers",
+      "description": "AC-DC power conversion support",
+      "image": ""
+    },
+    {
+      "key": "router-acdc-map-2",
+      "system_key": "router",
+      "app_key": "router-acdc",
+      "component": "Planar Transformers",
+      "description": "Compact transformer solution",
+      "image": ""
+    },
+    {
+      "key": "router-acdc-map-3",
+      "system_key": "router",
+      "app_key": "router-acdc",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression component",
+      "image": ""
+    },
+    {
+      "key": "router-acdc-map-4",
+      "system_key": "router",
+      "app_key": "router-acdc",
+      "component": "Semi-Shielded Power Inductors",
+      "description": "Power support",
+      "image": ""
+    },
+    {
+      "key": "router-dcdc-map-1",
+      "system_key": "router",
+      "app_key": "router-dcdc",
+      "component": "Semi-Shielded Power Inductors",
+      "description": "DC-DC conversion support",
+      "image": ""
+    },
+    {
+      "key": "router-dcdc-map-2",
+      "system_key": "router",
+      "app_key": "router-dcdc",
+      "component": "Multilayer Power Chip Inductors",
+      "description": "Compact power conversion support",
+      "image": ""
+    },
+    {
+      "key": "router-dcdc-map-3",
+      "system_key": "router",
+      "app_key": "router-dcdc",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression component",
+      "image": ""
+    },
+    {
+      "key": "router-wifi-map-1",
+      "system_key": "router",
+      "app_key": "router-wifi",
+      "component": "Chip Inductors",
+      "description": "WiFi module RF support",
+      "image": ""
+    },
+    {
+      "key": "router-wifi-map-2",
+      "system_key": "router",
+      "app_key": "router-wifi",
+      "component": "Semi-Shielded Power Inductors",
+      "description": "Module power support",
+      "image": ""
+    },
+    {
+      "key": "router-ethernet-map-1",
+      "system_key": "router",
+      "app_key": "router-ethernet",
+      "component": "Common Mode Chokes",
+      "description": "Ethernet interface filtering",
+      "image": ""
+    },
+    {
+      "key": "router-ethernet-map-2",
+      "system_key": "router",
+      "app_key": "router-ethernet",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression component",
+      "image": ""
+    },
+    {
+      "key": "stb-interface-map-1",
+      "system_key": "settopbox",
+      "app_key": "stb-interface",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression component",
+      "image": ""
+    },
+    {
+      "key": "stb-interface-map-2",
+      "system_key": "settopbox",
+      "app_key": "stb-interface",
+      "component": "Common Mode Chokes",
+      "description": "Interface noise filtering",
+      "image": ""
+    },
+    {
+      "key": "stb-interface-map-3",
+      "system_key": "settopbox",
+      "app_key": "stb-interface",
+      "component": "Semi-Shielded Power Inductors",
+      "description": "Interface power support",
+      "image": ""
+    },
+    {
+      "key": "stb-interface-map-4",
+      "system_key": "settopbox",
+      "app_key": "stb-interface",
+      "component": "Shielded Power Inductors",
+      "description": "Stable power support",
+      "image": ""
+    },
+    {
+      "key": "stb-dcdc-map-1",
+      "system_key": "settopbox",
+      "app_key": "stb-dcdc",
+      "component": "Semi-Shielded Power Inductors",
+      "description": "DC-DC conversion support",
+      "image": ""
+    },
+    {
+      "key": "stb-dcdc-map-2",
+      "system_key": "settopbox",
+      "app_key": "stb-dcdc",
+      "component": "Molded Power Inductors",
+      "description": "Stable power conversion support",
+      "image": ""
+    },
+    {
+      "key": "stb-dcdc-map-3",
+      "system_key": "settopbox",
+      "app_key": "stb-dcdc",
+      "component": "Planar Inductors",
+      "description": "Power conversion support",
+      "image": ""
+    },
+    {
+      "key": "stb-dcdc-map-4",
+      "system_key": "settopbox",
+      "app_key": "stb-dcdc",
+      "component": "Custom Coils",
+      "description": "Custom magnetic support",
+      "image": ""
+    },
+    {
+      "key": "stb-dcdc-map-5",
+      "system_key": "settopbox",
+      "app_key": "stb-dcdc",
+      "component": "Common Mode Chokes",
+      "description": "Noise filtering support",
+      "image": ""
+    },
+    {
+      "key": "stb-dcdc-map-6",
+      "system_key": "settopbox",
+      "app_key": "stb-dcdc",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression component",
+      "image": ""
+    },
+    {
+      "key": "stb-signal-map-1",
+      "system_key": "settopbox",
+      "app_key": "stb-signal",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression component",
+      "image": ""
+    },
+    {
+      "key": "stb-signal-map-2",
+      "system_key": "settopbox",
+      "app_key": "stb-signal",
+      "component": "Semi-Shielded Power Inductors",
+      "description": "Signal processor power support",
+      "image": ""
+    },
+    {
+      "key": "stb-signal-map-3",
+      "system_key": "settopbox",
+      "app_key": "stb-signal",
+      "component": "Shielded Power Inductors",
+      "description": "Stable power support",
+      "image": ""
+    },
+    {
+      "key": "stb-rf-map-1",
+      "system_key": "settopbox",
+      "app_key": "stb-rf",
+      "component": "Ferrite Chip Beads",
+      "description": "EMI suppression component",
+      "image": ""
+    },
+    {
+      "key": "stb-rf-map-2",
+      "system_key": "settopbox",
+      "app_key": "stb-rf",
+      "component": "Chip Inductors",
+      "description": "RF tuning support",
+      "image": ""
+    },
+    {
+      "key": "stb-rf-map-3",
+      "system_key": "settopbox",
+      "app_key": "stb-rf",
+      "component": "Ceramic Wire Wound Inductors",
+      "description": "RF tuning support",
+      "image": ""
+    },
+    {
+      "key": "stb-rf-map-4",
+      "system_key": "settopbox",
+      "app_key": "stb-rf",
+      "component": "Wire Wound Inductors",
+      "description": "Signal tuning support",
+      "image": ""
+    }
+  ],
+  "series": [
+    {
+      "mapping_key": "server-cpu-map-1",
+      "title": "PBP",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-cpu-map-1",
+      "title": "PIAQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-cpu-map-1",
+      "title": "PICQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-cpu-map-1",
+      "title": "PIFQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-cpu-map-2",
+      "title": "SMF",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-cpu-map-3",
+      "title": "SMC",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-cpu-map-4",
+      "title": "SPQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-cpu-map-5",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-cpu-map-5",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-gpu-map-1",
+      "title": "PBP",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-gpu-map-1",
+      "title": "PIAQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-gpu-map-1",
+      "title": "PICQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-gpu-map-1",
+      "title": "PIFQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-gpu-map-2",
+      "title": "SMF",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-gpu-map-3",
+      "title": "SMC",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-gpu-map-4",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-gpu-map-4",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-1",
+      "title": "PBP",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-1",
+      "title": "PIAQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-1",
+      "title": "PICQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-1",
+      "title": "PIFQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-2",
+      "title": "SPA",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-2",
+      "title": "PNS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-3",
+      "title": "SDB",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-3",
+      "title": "PDC",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-4",
+      "title": "SPQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-5",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-dcdc-map-5",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-lan-map-1",
+      "title": "SLT",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-lan-map-2",
+      "title": "W",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-lan-map-3",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-lan-map-3",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-storage-map-1",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-storage-map-1",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-storage-map-2",
+      "title": "SPA",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-storage-map-2",
+      "title": "PNS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-storage-map-3",
+      "title": "SDB",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-storage-map-3",
+      "title": "PDC",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-adapter-map-1",
+      "title": "EP Core",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-adapter-map-1",
+      "title": "EE Core",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-adapter-map-1",
+      "title": "EFD Core",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-adapter-map-2",
+      "title": "W",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-adapter-map-3",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "server-adapter-map-3",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-acdc-map-1",
+      "title": "EP Core",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-acdc-map-2",
+      "title": "SPTPQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-acdc-map-3",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-acdc-map-3",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-acdc-map-4",
+      "title": "SPA",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-acdc-map-4",
+      "title": "PNS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-dcdc-map-1",
+      "title": "SPA",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-dcdc-map-1",
+      "title": "PNS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-dcdc-map-2",
+      "title": "L",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-dcdc-map-3",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-dcdc-map-3",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-wifi-map-1",
+      "title": "C",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-wifi-map-2",
+      "title": "SPA",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-wifi-map-2",
+      "title": "PNS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-ethernet-map-1",
+      "title": "W",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-ethernet-map-2",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "router-ethernet-map-2",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-interface-map-1",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-interface-map-1",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-interface-map-2",
+      "title": "W",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-interface-map-3",
+      "title": "SPS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-interface-map-3",
+      "title": "PNS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-interface-map-4",
+      "title": "SDB",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-dcdc-map-1",
+      "title": "SPS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-dcdc-map-1",
+      "title": "PNS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-dcdc-map-2",
+      "title": "PIAQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-dcdc-map-2",
+      "title": "PICQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-dcdc-map-2",
+      "title": "PIFQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-dcdc-map-3",
+      "title": "SPQ",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-dcdc-map-4",
+      "title": "Custom Coils",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-dcdc-map-5",
+      "title": "W",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-dcdc-map-6",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-signal-map-1",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-signal-map-1",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-signal-map-2",
+      "title": "SPS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-signal-map-2",
+      "title": "PNS",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-signal-map-3",
+      "title": "SDB",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-rf-map-1",
+      "title": "Z",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-rf-map-1",
+      "title": "Z Large Current",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-rf-map-2",
+      "title": "C",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-rf-map-3",
+      "title": "SCI",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    },
+    {
+      "mapping_key": "stb-rf-map-4",
+      "title": "WI",
+      "dimensions": "xxxx × xxxx × xxxx ~ xxxx × xxxx × xxxx",
+      "search_url": "/tools/spec-search"
+    }
+  ],
+  "hotspots": [
+    {
+      "system_key": "server",
+      "app_key": "server-cpu",
+      "label": "CPU / GPU VRM",
+      "x": 15.6,
+      "y": 15.6
+    },
+    {
+      "system_key": "server",
+      "app_key": "server-gpu",
+      "label": "AI Accelerator Module",
+      "x": 13.6,
+      "y": 35.5
+    },
+    {
+      "system_key": "server",
+      "app_key": "server-dcdc",
+      "label": "High-Current DC-DC Converter",
+      "x": 72.6,
+      "y": 15.6
+    },
+    {
+      "system_key": "server",
+      "app_key": "server-lan",
+      "label": "High-Speed LAN / Ethernet Interface",
+      "x": 72.6,
+      "y": 27.5
+    },
+    {
+      "system_key": "server",
+      "app_key": "server-storage",
+      "label": "NVMe Storage / SSD",
+      "x": 12.1,
+      "y": 63.4
+    },
+    {
+      "system_key": "server",
+      "app_key": "server-adapter",
+      "label": "Network Adapter / NIC",
+      "x": 70.6,
+      "y": 88.3
+    },
+    {
+      "system_key": "router",
+      "app_key": "router-acdc",
+      "label": "AC-DC Converter",
+      "x": null,
+      "y": null
+    },
+    {
+      "system_key": "router",
+      "app_key": "router-dcdc",
+      "label": "DC-DC Converter",
+      "x": null,
+      "y": null
+    },
+    {
+      "system_key": "router",
+      "app_key": "router-wifi",
+      "label": "WiFi Module",
+      "x": null,
+      "y": null
+    },
+    {
+      "system_key": "router",
+      "app_key": "router-ethernet",
+      "label": "Ethernet Interface",
+      "x": null,
+      "y": null
+    },
+    {
+      "system_key": "settopbox",
+      "app_key": "stb-interface",
+      "label": "Interface",
+      "x": null,
+      "y": null
+    },
+    {
+      "system_key": "settopbox",
+      "app_key": "stb-dcdc",
+      "label": "DC-DC Converter",
+      "x": null,
+      "y": null
+    },
+    {
+      "system_key": "settopbox",
+      "app_key": "stb-signal",
+      "label": "Signal Processor",
+      "x": null,
+      "y": null
+    },
+    {
+      "system_key": "settopbox",
+      "app_key": "stb-rf",
+      "label": "RF Tuner",
+      "x": null,
+      "y": null
+    }
+  ]
+}

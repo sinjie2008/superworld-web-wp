@@ -81,6 +81,30 @@ export class FormComponent {
             void this.initializeCart();
         }
         this.syncSubmit();
+        if (config.turnstile) this.mountChallenge();
+    }
+
+    mountChallenge() {
+        const challenge = this.config.turnstile;
+        const unavailable = () => this.message('Security verification is unavailable. Please reload the page and try again.', true);
+        if (challenge.unavailable || !window.turnstile) { unavailable(); return; }
+        const container = document.createElement('div');
+        this.submitButton.parentElement.before(container);
+        window.turnstile.ready(() => {
+            if (this.events.signal.aborted) return;
+            try {
+                this.widget = window.turnstile.render(container, {
+                    sitekey: challenge.sitekey, action: challenge.action, size: 'flexible',
+                    'response-field': false,
+                    'error-callback': () => { unavailable(); },
+                    'expired-callback': () => this.resetChallenge(),
+                });
+            } catch { unavailable(); }
+        });
+    }
+
+    resetChallenge() {
+        if (this.widget != null) window.turnstile.reset(this.widget);
     }
 
     readIdempotencyKey() {
@@ -203,13 +227,34 @@ export class FormComponent {
     cartRow(item, index) {
         const sku = item.sku || item.name || item.series || 'Product';
         const dimensions = populated(item.dimensions);
-        const dimensionKeys = new Set(dimensions.map(([key]) => key));
-        const specifications = populated(item.specifications).filter(([key]) => !dimensionKeys.has(key));
-        const fields = entries => entries.map(([key, value]) => `<div><dt>${esc(fieldLabel(key))}</dt><dd>${esc(value)}</dd></div>`).join('');
+        const dimKeys = new Set(dimensions.map(([key]) => key));
+        const specs = populated(item.specifications).filter(([key]) => !dimKeys.has(key) && key.trim().toLowerCase() !== 'spq');
+        const cell = (label, value) => '<div><dt>' + esc(label) + '</dt><dd>' + value + '</dd></div>';
+        const dims = ['Length','Width','Height'].map(axis => { const pair = dimensions.find(([key]) => fieldLabel(key).toLowerCase().replaceAll(' ', '') === (axis.toLowerCase() + '(mm)')); if (!pair) return null; const decimal = String(pair[1]).trim().replace(/\s*mm$/i,''); return /^[0-9]+(?:[.][0-9]+)?$/.test(decimal) ? decimal : null; });
+        const dimHtml = dims.every(Boolean) ? cell('L × W × H', esc(dims.join(' × ') + ' mm'))
+            : dimensions.length ? dimensions.map(([k,v])=>cell(fieldLabel(k),esc(v))).join('') : cell('Dimensions','Unavailable');
+        const packingKeys = ['spq','acf.spq','series_spq_per_reel','tape_chip_per_reel'];
+        const candidates = [...(item.fields||[]).filter(f=>packingKeys.includes(f.key)).map(f=>({...f,value:item.values?.[f.key]})), ...packingKeys.flatMap(k=>(item.metadata||[]).filter(f=>f.key===k))];
+        const packing = candidates.find(x=>x.value!==null&&x.value!==undefined&&String(x.value).trim()!=='');
+        const spq = packing?.value ?? item.spq;
+        const kind = packing?.label?.match(/\bper\s+(.+)$/i)?.[1]?.toLowerCase();
+        const spqHtml = spq===null||spq===undefined||String(spq).trim()==='' ? 'Unavailable' : esc((kind?'('+kind+') : ':'')+spq);
+        const categories = Array.isArray(item.categoryPath) && item.categoryPath.length ? item.categoryPath : [item.category || 'Unavailable'];
         const image = safeAsset(item.image);
         const pdf = safeAsset(item.pdf || item.datasheet);
-        return `<div class="cart-row" data-cart-row="${esc(item.id)}"><div class="cart-number">${index + 1}</div><div class="cart-product"><div class="ph image-cover">${image ? `<picture><img src="${esc(image)}" alt="${esc(sku)}" width="154" height="86" loading="lazy"></picture>` : '<span class="cart-image-unavailable">Image unavailable</span>'}</div><div class="cart-product-copy"><h3>${esc(sku)}</h3><p class="cart-part-id"><strong>Part ID</strong><br>${esc(item.id)}</p><p class="cart-series"><strong>Series</strong><br>${esc(item.series || '—')}</p>${dimensions.length ? `<dl class="cart-dimensions">${fields(dimensions)}</dl>` : ''}<div class="cart-product-data"><p class="cart-category"><strong>Category</strong><br>${esc(item.category || '—')}</p>${specifications.length ? `<dl class="cart-specs">${fields(specifications)}</dl>` : ''}<div class="cart-spec-actions">${pdf ? `<a class="button small" href="${esc(pdf)}" target="_blank" rel="noopener">Data Sheet</a>` : `<button class="button small" type="button" disabled aria-label="Data sheet unavailable for ${esc(sku)}">Data Sheet unavailable</button>`}</div></div></div></div><div class="cart-quantity"><span class="cart-quantity-label">Quantity</span><div class="quantity"><button type="button" data-cart-quantity="${esc(item.id)}" data-delta="1" aria-label="Increase quantity for ${esc(sku)}">+</button><output aria-label="Quantity for ${esc(sku)}">${esc(item.quantity)}</output><button type="button" data-cart-quantity="${esc(item.id)}" data-delta="-1" aria-label="Decrease quantity for ${esc(sku)}">−</button></div><button class="cart-remove" type="button" data-cart-remove="${esc(item.id)}" aria-label="Remove ${esc(sku)} from inquiry">Remove</button></div></div>`;
+        const imageHtml = image ? '<img src="' + esc(image) + '" alt="' + esc(sku) + '" width="168" height="112" loading="lazy">' : '<span class="cart-image-unavailable">Image unavailable</span>';
+        const link = pdf ? '<a class="cart-download" href="' + esc(pdf) + '" target="_blank" rel="noopener" download aria-label="Download specification for ' + esc(sku) + '">Download</a>' : 'PDF unavailable';
+        const source = item.catalogSource === 'snapshot' ? '<p class="cart-data-source">Synchronized catalog data</p>' : '';
+        const values = specs.length ? specs.map(([k,v])=>cell(fieldLabel(k),esc(v))).join('') : cell('Technical specifications','Unavailable');
+        return '<div class="cart-row" data-cart-row="' + esc(item.id) + '"><div class="cart-number"><span class="cart-item-label">Item </span>' + (index+1) + '</div>'
+            + '<div class="cart-product"><div class="cart-product-top"><div class="cart-image">' + imageHtml + '</div><div class="cart-product-copy"><h3>' + esc(sku) + '</h3>' + source
+            + '<p class="cart-series">' + esc(item.series || '—') + ' <span>· Part ID ' + esc(item.id) + '</span></p><dl class="cart-dimensions">' + dimHtml + cell('SPQ',spqHtml) + '</dl></div>'
+            + '<div class="cart-category"><strong>Category</strong><p>' + categories.map(esc).join(' &gt; ') + '</p></div></div><dl class="cart-specs">' + values + cell('Specification',link) + '</dl></div>'
+            + '<div class="cart-quantity"><span class="cart-quantity-label">Quantity</span><div class="quantity"><button type="button" data-cart-quantity="' + esc(item.id) + '" data-delta="1" aria-label="Increase quantity for ' + esc(sku) + '">+</button>'
+            + '<output aria-label="Quantity for ' + esc(sku) + '">' + esc(item.quantity) + '</output><button type="button" data-cart-quantity="' + esc(item.id) + '" data-delta="-1" aria-label="Decrease quantity for ' + esc(sku) + '">−</button></div>'
+            + '<button class="cart-remove" type="button" data-cart-remove="' + esc(item.id) + '" aria-label="Remove ' + esc(sku) + ' from inquiry">Remove</button></div></div>';
     }
+
 
     cartMessage(text, error = false, retry = false) {
         const status = this.root.querySelector('[data-cart-status]');
@@ -290,6 +335,11 @@ export class FormComponent {
                 categories: this.categories?.selected() || [],
                 website_confirm: this.form.elements.namedItem('website_confirm')?.value || '', startedAt: session.startedAt,
             };
+            if (this.config.turnstile) {
+                const token = this.widget != null && window.turnstile?.getResponse(this.widget);
+                if (!token) throw new Error('Complete the security check before submitting. Reload if it did not load.');
+                payload.turnstileToken = token;
+            }
             const body = new FormData();
             body.append('payload', JSON.stringify(payload));
             const file = this.file?.files?.[0];
@@ -307,6 +357,7 @@ export class FormComponent {
             if (this.cart) await this.cart.refresh().then(() => this.cart.channel?.postMessage({changed: true})).catch(() => this.cart.accept({items: []}, true));
             this.message(`Thank you. Your ${this.config.kind === 'inquiry' ? 'inquiry' : 'request'} has been received. Reference: ${result.reference}`, false, true);
             this.status.focus({preventScroll: true});
+            this.root.dispatchEvent(new CustomEvent('superworld:form-submitted', {bubbles: true, detail: {reference: result.reference, kind: this.config.kind}}));
         } catch (error) {
             if (this.events.signal.aborted) return;
             this.message(error.message || 'The request could not be saved. Your details are retained. Please try again.', true);
@@ -319,6 +370,7 @@ export class FormComponent {
         } finally {
             if (!this.events.signal.aborted) {
                 this.submitting = false;
+                this.resetChallenge();
                 this.form.removeAttribute('aria-busy');
                 this.syncSubmit();
                 if (this.cart) this.paintCart();
@@ -328,6 +380,7 @@ export class FormComponent {
 
     destroy() {
         this.events.abort();
+        if (this.widget != null) window.turnstile.remove(this.widget);
         this.unsubscribe?.();
     }
 }

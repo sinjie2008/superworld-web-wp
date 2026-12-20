@@ -27,13 +27,13 @@ $flatten = static function (array $values, string $prefix = '') use (&$flatten):
 <div class="wrap">
     <h1><?php printf(esc_html__('Submission %s', 'superworld-core'), esc_html($reference)); ?></h1>
     <nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e('Superworld Core administration', 'superworld-core'); ?>">
-        <a class="nav-tab" href="<?php echo esc_url(admin_url('tools.php?page=superworld-core')); ?>"><?php esc_html_e('Core Diagnostics', 'superworld-core'); ?></a>
-        <a class="nav-tab <?php echo $kind === 'inquiry' ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(admin_url('tools.php?page=superworld-inquiries')); ?>"><?php esc_html_e('Inquiry Cart Submissions', 'superworld-core'); ?></a>
-        <a class="nav-tab <?php echo $kind === 'support' ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(admin_url('tools.php?page=superworld-support')); ?>"><?php esc_html_e('Support Form Submissions', 'superworld-core'); ?></a>
-        <a class="nav-tab" href="<?php echo esc_url(admin_url('tools.php?page=superworld-form-settings')); ?>"><?php esc_html_e('Form Settings', 'superworld-core'); ?></a>
+        <a class="nav-tab" href="<?php echo esc_url(admin_url('admin.php?page=superworld-core')); ?>"><?php esc_html_e('Core Diagnostics', 'superworld-core'); ?></a>
+        <a class="nav-tab <?php echo $kind === 'inquiry' ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(admin_url('admin.php?page=superworld-inquiries')); ?>"><?php esc_html_e('Inquiry Cart Submissions', 'superworld-core'); ?></a>
+        <a class="nav-tab <?php echo $kind === 'support' ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(admin_url('admin.php?page=superworld-support')); ?>"><?php esc_html_e('Support Form Submissions', 'superworld-core'); ?></a>
+        <a class="nav-tab" href="<?php echo esc_url(admin_url('admin.php?page=superworld-form-settings')); ?>"><?php esc_html_e('Form Settings', 'superworld-core'); ?></a>
     </nav>
     <?php if (isset($_GET['notice']) && $_GET['notice'] === 'status-updated') : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e('Submission status updated.', 'superworld-core'); ?></p></div><?php endif; ?>
-    <p><a href="<?php echo esc_url(admin_url('tools.php?page=' . $base)); ?>">&larr; <?php esc_html_e('Back to submissions', 'superworld-core'); ?></a></p>
+    <p><a href="<?php echo esc_url(admin_url('admin.php?page=' . $base)); ?>">&larr; <?php esc_html_e('Back to submissions', 'superworld-core'); ?></a></p>
     <table class="widefat striped" style="max-width:1000px">
         <tbody>
         <tr><th scope="row"><?php esc_html_e('Submitted', 'superworld-core'); ?></th><td><?php echo esc_html($submission['created_at'] ?? ''); ?></td></tr>

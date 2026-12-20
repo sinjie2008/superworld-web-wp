@@ -15,7 +15,10 @@ final class ProductApiClient implements ProductApiInterface
         'tree' => '/tree',
         'resolve' => '/resolve/',
         'category' => '/categories/',
+        'category_summaries' => '/categories/',
         'series' => '/series/',
+        'summary' => '/series/',
+        'landing' => '/catalog/landing',
         'fields' => '/series/',
         'parts' => '/series/',
         'facets' => '/series/',
@@ -39,7 +42,8 @@ final class ProductApiClient implements ProductApiInterface
         private ?CacheService $cache = null,
         int $timeout = 8,
         private bool $allowPrivate = false,
-        private string $specRouteStyle = 'php'
+        private string $specRouteStyle = 'php',
+        private bool $pinned = false
     ) {
         $this->baseUrl = self::normalizeBaseUrl($baseUrl, $allowPrivate);
         $this->timeout = max(1, min(30, $timeout));
@@ -62,7 +66,46 @@ final class ProductApiClient implements ProductApiInterface
         }
 
         [$url, $options] = $this->transport($operation, $arguments, $correlationId);
-        $response = wp_remote_request($url, $options);
+        $response = $this->pinned ? \Superworld\Core\Sync\HttpBatch::request([[$url, $options]])[0]
+            : wp_remote_request($url, $options);
+        return $this->decodeResponse($operation, $arguments, $response, $correlationId);
+    }
+
+    /** Bounded read-only sync batches share exactly the single-request response validator. */
+    public function requestBatch(array $requests): array
+    {
+        if (count($requests) > 8) {
+            throw new \InvalidArgumentException('A product API batch supports at most eight requests.');
+        }
+        $results = [];
+        $pending = [];
+        $contexts = [];
+        foreach ($requests as $key => [$operation, $arguments]) {
+            $validated = RequestValidator::validate($operation, $arguments);
+            if (is_wp_error($validated) || $this->baseUrl === null) {
+                $results[$key] = is_wp_error($validated) ? $validated
+                    : ApiError::make('configuration', 'The product service URL is not configured correctly.', 503);
+                continue;
+            }
+            $cached = $this->cache?->get($this->baseUrl, $operation, $validated);
+            if ($cached !== null && ResponseValidator::isValid($operation, $cached)) {
+                $results[$key] = $cached;
+                continue;
+            }
+            $correlationId = ApiError::correlationId();
+            [$url, $options] = $this->transport($operation, $validated, $correlationId);
+            $pending[$key] = [$url, $options];
+            $contexts[$key] = [$operation, $validated, $correlationId];
+        }
+        foreach (\Superworld\Core\Sync\HttpBatch::request($pending) as $key => $response) {
+            [$operation, $arguments, $correlationId] = $contexts[$key];
+            $results[$key] = $this->decodeResponse($operation, $arguments, $response, $correlationId);
+        }
+        return $results;
+    }
+
+    private function decodeResponse(string $operation, array $arguments, array|\WP_Error $response, string $correlationId): array|\WP_Error
+    {
         if (is_wp_error($response)) {
             return ApiError::make('unavailable', 'The product service is temporarily unavailable.', 502, $correlationId);
         }
@@ -70,6 +113,9 @@ final class ProductApiClient implements ProductApiInterface
         $status = (int) wp_remote_retrieve_response_code($response);
         if ($status >= 300 && $status < 400) {
             return ApiError::make('redirect_blocked', 'The product service returned an unsupported redirect.', 502, $correlationId);
+        }
+        if ($this->pinned && $status >= 500) {
+            return ApiError::make('upstream_error', 'The product service returned HTTP ' . $status . '.', 502, $correlationId);
         }
         $body = wp_remote_retrieve_body($response);
         $length = self::header($response, 'content-length');
@@ -100,7 +146,7 @@ final class ProductApiClient implements ProductApiInterface
             $correlationId = $upstreamCorrelationId;
         }
 
-        if ($status < 200 || $status >= 300 || ($envelope['success'] ?? null) !== true) {
+        if ($status !== 200 || ($envelope['success'] ?? null) !== true) {
             return $this->upstreamError($envelope, $status, $spec, $correlationId);
         }
         if (array_key_exists('error', $envelope) || array_key_exists('errorCode', $envelope)
@@ -110,6 +156,9 @@ final class ProductApiClient implements ProductApiInterface
         }
 
         $data = $envelope['data'];
+        if ($this->pinned && !Contract::matches($operation, $arguments, $data)) {
+            return ApiError::make('invalid_response', 'Response identity, media or pagination does not match the request.', 502, $correlationId);
+        }
         $ttl = $this->cacheTtl($response);
         if ($ttl > 0) {
             $this->cache?->set($this->baseUrl, $operation, $arguments, $data, $ttl);
@@ -128,12 +177,15 @@ final class ProductApiClient implements ProductApiInterface
         if (isset($arguments['path'])) {
             $url .= implode('/', array_map('rawurlencode', explode('/', $arguments['path'])));
             unset($arguments['path']);
-            if (in_array($operation, ['fields', 'parts', 'facets'], true)) {
-                $url .= '/' . $operation;
-            }
+            $url .= match ($operation) {
+                'fields', 'parts', 'facets', 'summary' => '/' . $operation,
+                'category_summaries' => '/summaries',
+                default => '',
+            };
         }
         $post = in_array($operation, ['spec_facets', 'spec_products'], true);
         $options = [
+            'superworld_pinned' => $this->pinned,
             'method' => $post ? 'POST' : 'GET',
             'timeout' => $this->timeout,
             'redirection' => 0,
@@ -217,7 +269,7 @@ final class ProductApiClient implements ProductApiInterface
         return is_scalar($value) ? (string) $value : '';
     }
 
-    private static function normalizeBaseUrl(string $url, bool $allowPrivate): ?string
+    public static function normalizeBaseUrl(string $url, bool $allowPrivate): ?string
     {
         if ($url === '' || strlen($url) > 2048 || preg_match('/[\x00-\x20\x7f\\\\%]/', $url) === 1) {
             return null;

@@ -12,15 +12,18 @@ final class RequestValidator
         'tree' => [],
         'resolve' => ['path'],
         'category' => ['path'],
+        'category_summaries' => ['path', 'page', 'per_page'],
         'series' => ['path'],
+        'summary' => ['path'],
+        'landing' => [],
         'fields' => ['path'],
         'parts' => ['path', 'page', 'per_page', 'search', 'filter', 'sort', 'direction'],
         'facets' => ['path'],
-        'search' => ['q'],
+        'search' => ['q', 'part_ids'],
         'spec_roots' => [],
         'spec_groups' => ['root_id'],
         'spec_facets' => ['category_ids'],
-        'spec_products' => ['category_ids', 'filters'],
+        'spec_products' => ['category_ids', 'filters', 'pagination', 'root_id', 'search', 'sort_key', 'sort_direction', 'inquiry_ids'],
     ];
 
     public static function validate(string $operation, array $arguments = []): array|\WP_Error
@@ -35,16 +38,20 @@ final class RequestValidator
             }
         }
 
+        $pagedSpec = $operation === 'spec_products' && array_key_exists('pagination', $arguments);
         $canonical = [];
         foreach (self::ARGUMENTS[$operation] as $key) {
             if (!array_key_exists($key, $arguments)) {
-                if ($key === 'path' || $key === 'root_id') {
+                if ($key === 'path' || ($key === 'root_id' && $operation === 'spec_groups')) {
                     return self::invalid('A required catalog argument is missing.');
                 }
                 continue;
             }
 
             $value = $arguments[$key];
+            if ($operation === 'spec_products' && !$pagedSpec && !in_array($key, ['category_ids', 'filters'], true)) {
+                return self::invalid('Paged product search criteria require pagination.');
+            }
             switch ($key) {
                 case 'path':
                     if (!is_string($value) || !self::isPath($value)) {
@@ -54,9 +61,12 @@ final class RequestValidator
                 case 'page':
                 case 'per_page':
                 case 'root_id':
+                    if ($key === 'root_id' && $pagedSpec && $value === null) {
+                        break;
+                    }
                     $value = self::positiveInteger($value, match ($key) {
-                        'page' => 10000,
-                        'per_page' => 100,
+                        'page' => $operation === 'category_summaries' ? PHP_INT_MAX : 10000,
+                        'per_page' => $operation === 'category_summaries' ? PHP_INT_MAX : 100,
                         default => PHP_INT_MAX,
                     });
                     if ($value === null) {
@@ -72,43 +82,53 @@ final class RequestValidator
                     $value = trim($value);
                     break;
                 case 'sort':
-                    if (!self::isFieldKey($value)) {
+                case 'sort_key':
+                    if (!($key === 'sort_key' && $value === null) && !self::isFieldKey($value)) {
                         return self::invalid('The catalog sort field is invalid.');
                     }
                     break;
                 case 'direction':
+                case 'sort_direction':
                     if (!is_string($value) || !in_array($value, ['asc', 'desc'], true)) {
                         return self::invalid('The catalog sort direction must be asc or desc.');
                     }
                     break;
                 case 'filter':
                 case 'filters':
-                    $value = self::filters($value, $key === 'filters');
+                    $value = self::filters($value, $key === 'filters', $pagedSpec);
                     if ($value === null) {
                         return self::invalid('Catalog filters must contain bounded scalar values and exact field keys.');
                     }
                     break;
                 case 'category_ids':
-                    if (!is_array($value) || !array_is_list($value) || count($value) > 100) {
-                        return self::invalid('Catalog category IDs must be a list of at most 100 positive integers.');
+                case 'inquiry_ids':
+                case 'part_ids':
+                    $value = self::ids($value, $key !== 'part_ids');
+                    if ($value === null) {
+                        return self::invalid('Catalog IDs must be a list of at most 100 positive integers. Exact part lookup requires at least one.');
                     }
-                    $ids = [];
-                    foreach ($value as $id) {
-                        $id = self::positiveInteger($id, PHP_INT_MAX);
-                        if ($id === null) {
-                            return self::invalid('Each catalog category ID must be a positive integer.');
-                        }
-                        $ids[] = $id;
+                    if ($key === 'category_ids') {
+                        sort($value, SORT_NUMERIC);
                     }
-                    $value = array_values(array_unique($ids));
-                    sort($value, SORT_NUMERIC);
+                    break;
+                case 'pagination':
+                    if (!is_array($value) || count($value) !== 2
+                        || ($page = self::positiveInteger($value['page'] ?? null, PHP_INT_MAX)) === null
+                        || ($perPage = self::positiveInteger($value['per_page'] ?? null, 100)) === null) {
+                        return self::invalid('Pagination requires a positive page and a page size between 1 and 100.');
+                    }
+                    $value = ['page' => $page, 'per_page' => $perPage];
                     break;
             }
             $canonical[$key] = $value;
         }
 
-        if ($operation === 'search' && !isset($canonical['q'])) {
-            $canonical['q'] = '';
+        if ($operation === 'search') {
+            if (isset($canonical['part_ids'])) {
+                unset($canonical['q']);
+            } else {
+                $canonical['q'] ??= '';
+            }
         }
         if ($operation === 'spec_facets' || $operation === 'spec_products') {
             $canonical['category_ids'] ??= [];
@@ -148,7 +168,23 @@ final class RequestValidator
         return is_int($value) && $value > 0 && $value <= $maximum ? $value : null;
     }
 
-    private static function filters(mixed $value, bool $requireLists): ?array
+    private static function ids(mixed $value, bool $allowEmpty): ?array
+    {
+        if (!is_array($value) || !array_is_list($value) || count($value) > 100 || (!$allowEmpty && $value === [])) {
+            return null;
+        }
+        $ids = [];
+        foreach ($value as $id) {
+            $id = self::positiveInteger($id, PHP_INT_MAX);
+            if ($id === null) {
+                return null;
+            }
+            $ids[$id] = $id;
+        }
+        return array_values($ids);
+    }
+
+    private static function filters(mixed $value, bool $requireLists, bool $stringsOnly): ?array
     {
         if (!is_array($value) || count($value) > 30 || ($value !== [] && array_is_list($value))) {
             return null;
@@ -163,11 +199,13 @@ final class RequestValidator
                 }
                 continue;
             }
-            if (!array_is_list($values) || count($values) > 30) {
+            // Paged application bundles can contain many exact series selections.
+            $limit = $stringsOnly && $key === 'series' ? 256 : 30;
+            if (!array_is_list($values) || count($values) > $limit) {
                 return null;
             }
             foreach ($values as $item) {
-                if (!self::filterValue($item)) {
+                if ($stringsOnly ? !self::text($item, 512) : !self::filterValue($item)) {
                     return null;
                 }
             }

@@ -13,7 +13,7 @@ final class DiagnosticsController
     public function register(): void
     {
         add_action('admin_menu', function (): void {
-            add_management_page('Superworld Core', 'Superworld Core', 'manage_options', 'superworld-core', [$this, 'page']);
+            add_submenu_page('superworld', __('Superworld Core', 'superworld-core'), __('Core', 'superworld-core'), 'manage_options', 'superworld-core', [$this, 'page']);
         });
         add_action('admin_post_superworld_cache_clear', [$this, 'clear']);
     }
@@ -25,7 +25,7 @@ final class DiagnosticsController
         }
         check_admin_referer('superworld_cache_clear');
         CacheService::invalidate();
-        wp_safe_redirect(admin_url('tools.php?page=superworld-core&cleared=1'));
+        wp_safe_redirect(admin_url('admin.php?page=superworld-core&cleared=1'));
         exit;
     }
 
@@ -34,7 +34,7 @@ final class DiagnosticsController
         if (!current_user_can('manage_options')) {
             return;
         }
-        echo '<div class="wrap"><h1>Superworld Core</h1><p>' . esc_html__('Configure SUPERWORLD_PRODUCT_API_BASE_URL in wp-config.php, including the actual /api prefix. Products remain in the external catalog.', 'superworld-core') . '</p>';
+        echo '<div class="wrap"><h1>Superworld Core</h1><p>' . esc_html__('Manage the connection and website data source under API & Database Management.', 'superworld-core') . '</p>';
         echo '<p>' . esc_html__('Health is checked only when you submit this form.', 'superworld-core') . '</p>';
         if (isset($_POST['superworld_health'])) {
             check_admin_referer('superworld_health');
@@ -47,6 +47,8 @@ final class DiagnosticsController
         echo '</form><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="superworld_cache_clear">';
         wp_nonce_field('superworld_cache_clear');
         submit_button('Invalidate catalog cache');
-        echo '</form></div>';
+        echo '</form>';
+        do_action('superworld_core/admin_after_diagnostics');
+        echo '</div>';
     }
 }

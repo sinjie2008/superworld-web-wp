@@ -1,0 +1,408 @@
+$font-heading: "SWC Native Poppins", Poppins, Arial, sans-serif;
+$font-body: "SWC Native Inter", Inter, Arial, sans-serif;
+
+
+
+@font-face {
+  font-family: "SWC Native Poppins";
+  src: url("../media/poppins-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SWC Native Poppins";
+  src: url("../media/poppins-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SWC Native Poppins";
+  src: url("../media/poppins-700.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SWC Native Inter";
+  src: url("../media/inter-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SWC Native Inter";
+  src: url("../media/inter-500.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SWC Native Inter";
+  src: url("../media/inter-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+.swc-ew {
+  --ink: #111;
+  --paper: #fff;
+  --soft: #f6f6f6;
+  --soft-2: #ececec;
+  --muted: #666;
+  --line: #1d1d1d;
+  --color-brand-blue: #4077be;
+  --color-brand-navy: #203362;
+  --max: 1320px;
+  --gutter: clamp(18px, 4vw, 64px);
+  --container-width: min(var(--max), calc(100% - (var(--gutter) * 2)));
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --font-size-page-title: clamp(28px, 3vw, 42px);
+  --font-size-section-title: clamp(22px, 2.1vw, 29px);
+  --font-size-subheading: clamp(18px, 1.4vw, 20px);
+  --font-size-card-title: 16px;
+  --font-size-body: 14px;
+  --font-size-body-large: 15px;
+  --font-size-label: 13px;
+  --font-size-caption: 12px;
+  --font-size-action: 13px;
+  --font-size-table: 14px;
+  --line-height-display: 1.12;
+  --line-height-heading: 1.25;
+  --line-height-body: 1.55;
+  --line-height-compact: 1.4;
+  --section-space: clamp(48px, 6vw, 72px);
+  --section-space-small: clamp(36px, 4vw, 48px);
+  --touch-target: 44px;
+  --form-control-height: 52px;
+
+  @media (max-width: 1024px) {
+    --gutter: 32px;
+  }
+
+  @media (max-width: 560px) {
+    --gutter: 20px;
+  }
+}
+
+.swc-ew { font-family: $font-body; font-size:var(--font-size-body); line-height:var(--line-height-body);color:var(--ink);background:var(--paper);min-width:0;width:100%;padding:var(--section-space) 0; }
+.swc-ew {
+  &,
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .display,
+  .nav-link,
+  .button {
+    font-family: $font-heading;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    margin-top: 0;
+  }
+
+  h1 {
+    font-size: var(--font-size-page-title);
+    line-height: var(--line-height-display);
+  }
+
+  h2 {
+    font-size: var(--font-size-section-title);
+    line-height: var(--line-height-heading);
+  }
+
+  h3 {
+    font-size: var(--font-size-subheading);
+    line-height: var(--line-height-heading);
+  }
+
+  h4 {
+    font-size: var(--font-size-body-large);
+    line-height: var(--line-height-heading);
+  }
+
+  p {
+    margin-bottom: var(--space-4);
+  }
+}
+.swc-ew {
+  .container {
+    width: var(--container-width);
+    margin-inline: auto;
+  }
+
+  .section {
+    padding: var(--section-space) 0;
+
+    @media (max-width: 560px) {
+      padding: 50px 0;
+    }
+  }
+
+  .section-sm {
+    padding: var(--section-space-small) 0;
+  }
+
+  .section-rule {
+    border-top: 1px solid var(--line);
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-bottom: var(--space-8);
+
+    &.center {
+      display: block;
+      text-align: center;
+
+      p {
+        margin-inline: auto;
+      }
+    }
+
+    p {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 760px) {
+      &:not(.center) {
+        flex-direction: column;
+        gap: var(--space-4);
+
+        > .button-group {
+          width: 100%;
+
+          > .button {
+            flex: 1;
+          }
+        }
+      }
+    }
+
+    @media (max-width: 560px) {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
+}
+.swc-ew {
+  button {
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    border: 1px solid var(--line);
+    border-radius: 0;
+    padding: 0 var(--space-5);
+    color: inherit;
+    background: #fff;
+    font-family: $font-heading;
+    font-size: var(--font-size-action);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    cursor: pointer;
+
+    &:hover {
+      color: #fff;
+      background: #111;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #111;
+      outline-offset: 3px;
+    }
+  }
+
+  a:focus-visible {
+    outline: 3px solid #111;
+    outline-offset: 3px;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-target);
+    border: 1px solid var(--line);
+    padding: 0 var(--space-5);
+    background: #fff;
+    font-family: $font-heading;
+    font-size: var(--font-size-action);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    cursor: pointer;
+
+    &:hover {
+      color: #fff;
+      background: #111;
+    }
+
+    &.small {
+      min-height: var(--touch-target);
+      padding: 0 var(--space-4);
+    }
+
+    &.wide {
+      min-width: 170px;
+    }
+  }
+
+  .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    &::after {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-left: 2px;
+      border-top: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      transform: rotate(45deg);
+    }
+  }
+
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    border: 1px solid var(--line);
+    padding: 42px;
+
+    > .button-group {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+    }
+
+    @media (max-width: 560px) {
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 28px 22px;
+
+      > .button-group {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        width: 100%;
+
+        > .button {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+.swc-ew {
+  .ph {
+    position: relative;
+    min-height: 180px;
+    border: 1px solid #777;
+    background: #fafafa;
+
+    > img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    &.image-cover {
+      overflow: hidden;
+
+      > img {
+        object-fit: cover;
+      }
+    }
+
+    &.image-contain > img {
+      object-fit: contain;
+    }
+
+    &.soft {
+      background: #f3f3f3;
+    }
+
+    &.tall {
+      min-height: 420px;
+    }
+
+    &.hero-ph {
+      min-height: 390px;
+    }
+
+    &.map {
+      min-height: 560px;
+    }
+  }
+}
+
+.swc-ew { h2 {margin-bottom:.83em;font-weight:700;}h3{margin-bottom:1em;font-weight:700;}h4{margin-bottom:1.33em;} button{appearance:auto;user-select:auto;transition:none;}input,select,textarea{font:inherit;color:inherit;} ul,ol{margin-block:1em;} .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}[hidden]{display:none!important;} }
+// Final reference typography and section normalization also wins over host defaults.
+.swc-ew.swc-ew {
+    padding: var(--section-space) 0;
+    h1, h2, h3, h4 { font-family: $font-heading; letter-spacing: normal; }
+    h2 { font-size: var(--font-size-section-title); font-weight: 700; line-height: var(--line-height-heading); }
+    h3 { font-size: var(--font-size-subheading); font-weight: 700; line-height: var(--line-height-heading); }
+    h4 { font-size: var(--font-size-body-large); font-weight: 600; line-height: var(--line-height-heading); }
+    p, li, dt, dd { line-height: var(--line-height-body); }
+    h1, h2, h3, h4, p, label, button, .button, th, td { overflow-wrap: anywhere; }
+}

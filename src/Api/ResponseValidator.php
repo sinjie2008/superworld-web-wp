@@ -20,10 +20,15 @@ final class ResponseValidator
             'resolve' => self::resource($data),
             'category' => self::resource($data, 'category')
                 && self::rows($data['children'] ?? null, self::node(...)),
+            'category_summaries' => self::categorySummaries($data),
             'series' => self::resource($data, 'series')
                 && self::fields($data['fields'] ?? null)
                 && self::rows($data['metadata'] ?? null, self::metadata(...))
                 && self::count($data['partCount'] ?? null),
+            'summary' => self::summary($data)
+                && self::rows($data['specificationSummary'] ?? null, self::summaryItem(...)),
+            'landing' => self::valueMap($data['content'] ?? null)
+                && self::media($data['media'] ?? null),
             'fields' => self::fields($data),
             'parts' => self::parts($data),
             'facets' => self::node($data['series'] ?? null, 'series')
@@ -33,9 +38,7 @@ final class ResponseValidator
             'spec_roots' => self::rows($data['categories'] ?? null, self::namedId(...)),
             'spec_groups' => self::rows($data['groups'] ?? null, self::group(...)),
             'spec_facets' => self::rows($data['facets'] ?? null, self::specFacet(...)),
-            'spec_products' => self::count($data['total'] ?? null)
-                && self::rows($data['items'] ?? null, self::specProduct(...), 500)
-                && $data['total'] === count($data['items']),
+            'spec_products' => self::specProducts($data),
             default => false,
         };
     }
@@ -177,10 +180,10 @@ final class ResponseValidator
         return count($data['parts']) === $expected;
     }
 
-    private static function pagination(mixed $pagination): bool
+    private static function pagination(mixed $pagination, int $limit = 100): bool
     {
         return is_array($pagination) && self::id($pagination['page'] ?? null)
-            && self::id($pagination['per_page'] ?? null) && $pagination['per_page'] <= 100
+            && self::id($pagination['per_page'] ?? null) && $pagination['per_page'] <= $limit
             && self::count($pagination['total'] ?? null) && self::id($pagination['last_page'] ?? null)
             && $pagination['page'] <= $pagination['last_page']
             && $pagination['last_page'] === max(1, (int) ceil($pagination['total'] / $pagination['per_page']));
@@ -214,6 +217,79 @@ final class ResponseValidator
                 && array_key_exists('description', $part)
                 && ($part['description'] === null || self::text($part['description'], 1048576))
                 && self::node($part['series'] ?? null, 'series'), 100);
+    }
+
+    private static function categorySummaries(array $data): bool
+    {
+        if (!self::node($data['category'] ?? null, 'category') || !self::pagination($data['pagination'] ?? null, 300)
+            || !self::rows($data['groups'] ?? null, self::summaryGroup(...), 300)) {
+            return false;
+        }
+        $count = array_sum(array_map(static fn (array $group): int => count($group['series']), $data['groups']));
+        $pager = $data['pagination'];
+        return $count === min($pager['per_page'], max(0, $pager['total'] - ($pager['page'] - 1) * $pager['per_page']));
+    }
+
+    private static function summaryGroup(mixed $group): bool
+    {
+        return is_array($group) && self::node($group['category'] ?? null, 'category')
+            && self::rows($group['columns'] ?? null, static fn ($column): bool => is_array($column)
+                && self::key($column['key'] ?? null) && self::text($column['label'] ?? null)
+                && self::text($column['type'] ?? null))
+            && self::rows($group['series'] ?? null, self::summary(...), 300);
+    }
+
+    private static function summary(mixed $row): bool
+    {
+        return is_array($row) && self::node($row['series'] ?? null, 'series')
+            && self::count($row['partCount'] ?? null)
+            && is_array($row['dimensions'] ?? null)
+            && is_array($row['specifications'] ?? null)
+            && self::media($row['media'] ?? null)
+            && self::valueMap($row['mediaStatus'] ?? null)
+            && is_array($row['mediaDetails'] ?? null);
+    }
+
+    private static function summaryItem(mixed $item): bool
+    {
+        return is_array($item) && self::key($item['key'] ?? null) && self::text($item['label'] ?? null)
+            && self::text($item['display'] ?? null) && self::text($item['status'] ?? null)
+            && (($item['unit'] ?? null) === null || self::text($item['unit']));
+    }
+
+    private static function media(mixed $media): bool
+    {
+        if (!is_array($media)) {
+            return false;
+        }
+        foreach ($media as $key => $url) {
+            if (!self::key($key) || !self::text($url, 16384)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static function specProducts(array $data): bool
+    {
+        if (!self::count($data['total'] ?? null)) {
+            return false;
+        }
+        if (!array_key_exists('pagination', $data)) {
+            return self::rows($data['items'] ?? null, self::specProduct(...), 500)
+                && $data['total'] === count($data['items']);
+        }
+        $pagination = $data['pagination'];
+        if (!is_array($pagination) || !self::id($pagination['page'] ?? null)
+            || !self::id($pagination['per_page'] ?? null) || $pagination['per_page'] > 100) {
+            return false;
+        }
+        $expected = min($pagination['per_page'], max(0, $data['total'] - ($pagination['page'] - 1) * $pagination['per_page']));
+        return self::rows($data['items'] ?? null, self::specProduct(...), $pagination['per_page'])
+            && count($data['items']) === $expected
+            && self::rows($data['column_keys'] ?? null, self::key(...))
+            && self::rows($data['inquiry_items'] ?? null, static fn ($item): bool => is_array($item)
+                && self::id($item['id'] ?? null) && self::text($item['sku'] ?? null), 100);
     }
 
     private static function namedId(mixed $row): bool

@@ -13,12 +13,12 @@ $exportUrl = add_query_arg(['action' => 'superworld_forms_export', 'kind' => $ki
 <div class="wrap">
     <h1><?php echo esc_html($kind === 'inquiry' ? __('Inquiry Cart Submissions', 'superworld-core') : __('Support Form Submissions', 'superworld-core')); ?></h1>
     <nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e('Superworld Core administration', 'superworld-core'); ?>">
-        <a class="nav-tab" href="<?php echo esc_url(admin_url('tools.php?page=superworld-core')); ?>"><?php esc_html_e('Core Diagnostics', 'superworld-core'); ?></a>
-        <a class="nav-tab <?php echo $kind === 'inquiry' ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(admin_url('tools.php?page=superworld-inquiries')); ?>"><?php esc_html_e('Inquiry Cart Submissions', 'superworld-core'); ?></a>
-        <a class="nav-tab <?php echo $kind === 'support' ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(admin_url('tools.php?page=superworld-support')); ?>"><?php esc_html_e('Support Form Submissions', 'superworld-core'); ?></a>
-        <a class="nav-tab" href="<?php echo esc_url(admin_url('tools.php?page=superworld-form-settings')); ?>"><?php esc_html_e('Form Settings', 'superworld-core'); ?></a>
+        <a class="nav-tab" href="<?php echo esc_url(admin_url('admin.php?page=superworld-core')); ?>"><?php esc_html_e('Core Diagnostics', 'superworld-core'); ?></a>
+        <a class="nav-tab <?php echo $kind === 'inquiry' ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(admin_url('admin.php?page=superworld-inquiries')); ?>"><?php esc_html_e('Inquiry Cart Submissions', 'superworld-core'); ?></a>
+        <a class="nav-tab <?php echo $kind === 'support' ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(admin_url('admin.php?page=superworld-support')); ?>"><?php esc_html_e('Support Form Submissions', 'superworld-core'); ?></a>
+        <a class="nav-tab" href="<?php echo esc_url(admin_url('admin.php?page=superworld-form-settings')); ?>"><?php esc_html_e('Form Settings', 'superworld-core'); ?></a>
     </nav>
-    <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>" style="margin-top:16px">
+    <form method="get" action="<?php echo esc_url(admin_url('admin.php')); ?>" style="margin-top:16px">
         <input type="hidden" name="page" value="<?php echo esc_attr($base); ?>">
         <label class="screen-reader-text" for="sw-forms-search"><?php esc_html_e('Search submissions', 'superworld-core'); ?></label>
         <input id="sw-forms-search" type="search" name="s" value="<?php echo esc_attr($filters['search']); ?>" placeholder="<?php esc_attr_e('Reference, name, company, email', 'superworld-core'); ?>">
@@ -58,7 +58,7 @@ $exportUrl = add_query_arg(['action' => 'superworld_forms_export', 'kind' => $ki
             $company = $fields['company'] ?? $fields['company_name'] ?? '';
             $email = $fields['email'] ?? $fields['business_email'] ?? '';
             $type = $item['type'] ?? '';
-            $url = add_query_arg(['page' => $base, 'submission' => absint($item['id'] ?? 0)], admin_url('tools.php'));
+            $url = add_query_arg(['page' => $base, 'submission' => absint($item['id'] ?? 0)], admin_url('admin.php'));
             ?>
             <tr>
                 <td><strong><?php echo esc_html($item['reference'] ?? ('#' . ($item['id'] ?? ''))); ?></strong></td>
@@ -74,7 +74,7 @@ $exportUrl = add_query_arg(['action' => 'superworld_forms_export', 'kind' => $ki
     </table>
     <?php $pages = (int) ceil($total / 20); if ($pages > 1) : ?>
         <div class="tablenav"><div class="tablenav-pages">
-            <?php echo wp_kses_post(paginate_links(['base' => add_query_arg(array_merge(['page' => $base], array_filter($filters), ['paged' => '%#%']), admin_url('tools.php')), 'format' => '', 'current' => $page, 'total' => $pages, 'type' => 'plain'])); ?>
+            <?php echo wp_kses_post(paginate_links(['base' => add_query_arg(array_merge(['page' => $base], array_filter($filters), ['paged' => '%#%']), admin_url('admin.php')), 'format' => '', 'current' => $page, 'total' => $pages, 'type' => 'plain'])); ?>
         </div></div>
     <?php endif; ?>
 </div>

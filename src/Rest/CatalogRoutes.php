@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace Superworld\Core\Rest;
 
+use Superworld\Core\Api\AssetUrl;
 use Superworld\Core\Api\ProductApiInterface;
 use Superworld\Core\Api\RequestValidator;
+use Superworld\Core\Sync\ResilientApi;
 
 final class CatalogRoutes
 {
@@ -12,6 +14,8 @@ final class CatalogRoutes
         'tree' => 'tree', 'resolve' => 'resolve', 'categories' => 'category',
         'series' => 'series', 'fields' => 'fields', 'parts' => 'parts',
         'facets' => 'facets', 'search' => 'search',
+        'health' => 'health', 'catalog' => 'index', 'catalog/landing' => 'landing',
+        'summary' => 'summary', 'category-summaries' => 'category_summaries',
     ];
 
     public function __construct(private ProductApiInterface $api) {}
@@ -48,6 +52,27 @@ final class CatalogRoutes
         if (is_wp_error($result)) {
             return $result;
         }
-        return new \WP_REST_Response($result, 200, ['Cache-Control' => 'no-store']);
+        self::resolveMedia($result);
+        return new \WP_REST_Response($result, 200, ['Cache-Control' => 'no-store',
+            'X-Superworld-Catalog-Revision' => $this->api instanceof ResilientApi ? $this->api->revision() : 'custom',
+            'X-Superworld-Catalog-Source' => $this->api instanceof ResilientApi && $this->api->usingSnapshot() ? 'snapshot' : 'upstream']);
+    }
+
+    private static function resolveMedia(array &$result): void
+    {
+        if (isset($result['media']) && is_array($result['media'])) {
+            $result['media'] = array_map(AssetUrl::managed(...), $result['media']);
+        }
+        foreach (['parts', 'groups', 'series'] as $collection) {
+            if (!isset($result[$collection]) || !is_array($result[$collection]) || !array_is_list($result[$collection])) {
+                continue;
+            }
+            foreach ($result[$collection] as &$row) {
+                if (is_array($row)) {
+                    self::resolveMedia($row);
+                }
+            }
+            unset($row);
+        }
     }
 }

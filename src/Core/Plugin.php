@@ -28,10 +28,14 @@ final class Plugin
     public function register(): void
     {
         Installer::maybeUpgrade();
-        \Superworld\Core\Website\AdminMenu::register();
+        $database = self::syncAdmin();
+        $submissions = new Repository();
+        $attachments = new Attachments();
+        $forms = get_option(Installer::ERROR) && !Installer::formsReady() ? null : new Admin($submissions, $attachments);
+        \Superworld\Core\Website\AdminMenu::register($database, $forms);
         \Superworld\Core\Website\Website::register();
         \Superworld\Core\PublicRoutes\Module::register();
-        self::syncAdmin()->register();
+        $database->register();
         $api = self::api();
         $assets = new Assets();
         EditorialPostTypes::register();
@@ -44,14 +48,12 @@ final class Plugin
         (new SpecificationShortcode($assets))->register();
         (new CatalogRoutes($api))->register();
         (new SpecificationRoutes($api))->register();
-        (new DiagnosticsController($api))->register();
+        (new DiagnosticsController())->register();
 
-        if (get_option(Installer::ERROR) && !Installer::formsReady()) return;
+        if (!$forms) return;
         (new FormShortcodes($assets))->register();
         (new Routes($api))->register();
-        $submissions = new Repository();
-        $attachments = new Attachments();
-        (new Admin($submissions, $attachments))->register();
+        $forms->register();
         (new Privacy($submissions, $attachments))->register();
     }
 

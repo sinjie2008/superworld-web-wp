@@ -11,13 +11,26 @@
     let run = Number(root.dataset.run);
     let busy = false;
     let cancel = false;
-    const notice = sessionStorage.getItem('superworld-sync-notice');
-    if (notice) {
-        sessionStorage.removeItem('superworld-sync-notice');
-        message.textContent = notice;
+    const notice = root.querySelector('[data-notice]');
+    function feedback(text, type = 'info') {
+        notice.className = 'notice inline notice-' + type;
+        notice.hidden = false;
+        message.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        message.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+        message.textContent = text;
     }
-    function reload(text) {
-        sessionStorage.setItem('superworld-sync-notice', text);
+    const key = 'superworld-sync-notice';
+    const saved = sessionStorage.getItem(key);
+    if (saved) {
+        sessionStorage.removeItem(key);
+        feedback(saved, sessionStorage.getItem(key + '-type') === 'warning' ? 'warning' : 'success');
+        sessionStorage.removeItem(key + '-type');
+    }
+    function reload(text, type = 'success') {
+        if (text) {
+            sessionStorage.setItem(key, text);
+            sessionStorage.setItem(key + '-type', type);
+        }
         const url = new URL(location.href);
         if (env) url.searchParams.set('candidate',env.value);
         location.replace(url);
@@ -44,7 +57,9 @@
             if (field(name)) body.set(name, field(name).value);
         }
         const response = await fetch(window.ajaxurl, {method:'POST',credentials:'same-origin',body});
-        const result = await response.json();
+        if (response.status === 403) throw new Error('Permission denied or session expired. Refresh and retry.');
+        const result = await response.json().catch(() => null);
+        if (!result) throw new Error('Unexpected response. Refresh and retry.');
         if (!response.ok || !result.success) throw new Error(result.data?.message || 'Request failed. Refresh and retry.');
         return result.data;
     }
@@ -63,7 +78,7 @@
             if (action === 'cancel') {
                 cancel = true;
                 control.disabled = true;
-                message.textContent = 'Cancelling after this batch…';
+                feedback('Cancelling after this batch…');
             }
             return;
         }
@@ -75,7 +90,7 @@
         busy = true;
         const enabled = Array.from(root.querySelectorAll('button:enabled, input:enabled, select:enabled'));
         enabled.forEach(node => { node.disabled = true; });
-        message.textContent = action === 'sync' ? 'Preparing sync. Keep this page open or resume later.' : 'Working…';
+        feedback(action === 'sync' ? 'Preparing sync. Keep this page open or resume later.' : 'Working…');
         try {
             let data = await send(action,!!prompts[action]);
             if (data.stage) draw(data);
@@ -83,9 +98,10 @@
                 data = await send(cancel ? 'cancel' : 'step',false);
                 draw(data);
             }
-            reload(data.message || ('Synchronization ' + data.state + '.'));
+            reload(data.message || ('Synchronization ' + data.state + '.'), data.state === 'paused' ? 'warning' : 'success');
         } catch (error) {
-            message.textContent = error.message;
+            feedback(error.message, 'error');
+            notice.scrollIntoView({block: 'nearest'});
             if (stage && (run || action === 'sync')) {
                 stage.textContent = 'Stopped. Refresh to review or resume the saved job.';
             }

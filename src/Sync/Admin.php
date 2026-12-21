@@ -4,25 +4,14 @@ declare(strict_types=1);
 namespace Superworld\Core\Sync;
 
 use Superworld\Core\Core\Installer;
+use Superworld\Core\Website\AdminMenu;
 
 final class Admin
 {
-    private const PAGE = 'superworld-database';
     private const ACTION = 'superworld_catalog_management';
-    private const TABS = ['api'=>'API & Sync','database'=>'Database','logs'=>'Logs'];
 
     public function register(): void
     {
-        add_action('admin_menu',function () {
-            $title='API & Database Management';
-            add_submenu_page('superworld',$title,$title,'manage_options',self::PAGE,[$this,'render']);
-        },11);
-        add_action('admin_menu',static function () {
-            global $submenu;
-            $order=array_flip(['superworld-native-widgets','superworld-core',self::PAGE,
-                'superworld-inquiries','superworld-support','superworld-form-settings']);
-            if (isset($submenu['superworld'])) usort($submenu['superworld'],static fn($a,$b)=>($order[$a[2]] ?? 99)<=>($order[$b[2]] ?? 99));
-        },100);
         add_action('wp_ajax_'.self::ACTION,[$this,'handle']);
     }
 
@@ -60,7 +49,8 @@ final class Admin
                     if ($store->run()) throw new \RuntimeException('Finish or cancel the running sync first.',409);
                     if ($action==='check') {
                         $report=Installer::check();
-                        return ['message'=>$report['ok'] ? 'Database check passed.' : 'Missing structures or storage problems detected.'];
+                        if (!$report['ok']) throw new \RuntimeException('Missing structures or storage problems detected.');
+                        return ['message'=>'Database check passed.'];
                     }
                     if ($action==='repair') {
                         $result=Installer::install();
@@ -96,7 +86,7 @@ final class Admin
 
     private static function link(string $tab, array $args=[]): string
     {
-        return add_query_arg(['page'=>self::PAGE,'tab'=>$tab]+$args,admin_url('admin.php'));
+        return AdminMenu::url(AdminMenu::DATABASE, $tab, $args);
     }
 
     private static function stamp(mixed $time): string
@@ -125,7 +115,7 @@ final class Admin
     public function render(): void
     {
         if (!current_user_can('manage_options')) return;
-        $tab=is_string($_GET['tab'] ?? null) && isset(self::TABS[$_GET['tab']]) ? $_GET['tab'] : 'api';
+        $tab=AdminMenu::tab(AdminMenu::DATABASE);
         $active=Connection::active();
         $settings=Connection::settings();
         $urls=$settings['urls']+['production'=>$active->environment==='production' ? $active->url : '', 'staging'=>''];
@@ -140,9 +130,8 @@ final class Admin
         #sw-database input[type=url]{min-width:0;flex:1 1 270px}#sw-database progress{width:100%;height:16px}
         #sw-database summary{cursor:pointer}#sw-database td{overflow-wrap:anywhere}#sw-database .sw-table{overflow:auto}
         #sw-database .sw-table table{min-width:550px}#sw-database details{margin:10px 0}#sw-database .button{margin:2px 0}</style>';
-        echo '<nav class="nav-tab-wrapper">';
-        foreach (self::TABS as $slug=>$title) echo '<a class="nav-tab '.($slug===$tab?'nav-tab-active':'').'" href="'.esc_url(self::link($slug)).'">'.esc_html($title).'</a>';
-        echo '</nav><p role="status" aria-live="polite" data-message></p>';
+        AdminMenu::tabs(AdminMenu::DATABASE, $tab);
+        echo '<div class="notice inline" hidden data-notice><p role="status" aria-live="polite" data-message></p></div>';
         if ($tab==='api') $this->api($active,$settings,$progress,$urls);
         elseif ($tab==='database') $this->database($progress['state']==='running');
         else $this->logs();
@@ -175,6 +164,11 @@ final class Admin
             'Connection Status'=>$report?'Validated '.self::stamp($report['checked']):null,
             'JSON Schema Status'=>$validated,'API Contract Status'=>$validated,'API Version'=>$report['version'] ?? null,
             'Response Time'=>$report ? $report['ms'].' ms (validation)' : null]);
+        echo '<form method="post" action="' . esc_url(AdminMenu::url(AdminMenu::DATABASE, 'api')) . '">';
+        wp_nonce_field('superworld_health');
+        submit_button(__('Check API health', 'superworld-core'), 'secondary', 'superworld_health', false);
+        echo ' <span class="description">' . esc_html__('Tests the active API directly. Unsaved connection changes are not used.', 'superworld-core') . '</span></form>';
+        do_action('superworld_core/admin_after_diagnostics');
         echo '</section><section><h2>02 &nbsp; Local Database &amp; Media</h2><p>Selected environment · '.esc_html(ucfirst($env)).
             '. Remote counts reflect the last validation or completed sync. The API does not publish a separate application mapping feed.</p>';
         echo '<table class="widefat striped"><thead><tr><th>Catalogue</th><th>Remote</th><th>Local</th></tr></thead><tbody>';
@@ -203,7 +197,7 @@ final class Admin
         }
         echo '</fieldset>';
         self::facts(['Selected Mode'=>$mode,'Active Mode'=>$mode,'Actual Runtime Data Source'=>$runtime['actual'] ?? null,
-            'API Health'=>$runtime['health'] ?? ($active->url===$candidate->url && $report ? 'Last validation passed' : null),
+            'Last Runtime API Health'=>$runtime['health'] ?? ($active->url===$candidate->url && $report ? 'Last validation passed' : null),
             'Local Database Status'=>$snapshot?'Snapshot available':'No compatible snapshot',
             'Local Snapshot Version and Age'=>$snapshot?'#'.$snapshot['id'].' · '.human_time_diff((int)$snapshot['finished']).' ago':null,
             'Fallback Status'=>$active->mode!=='auto'?'Off':(!empty($runtime['retry'])?'Active':'Standby'),

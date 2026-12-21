@@ -1,6 +1,8 @@
-# Superworld Core 0.3.0
+# Superworld Core 0.6.1
 
 Installable WordPress components for the existing standalone PHP MVC Public Product API V1, including the five API-powered product and Specification Search views, a persistent inquiry cart and six dynamic support forms. Requires PHP 8.3+ and WordPress 6.8+. Elementor and ACF are optional. Elementor retains the surrounding page layout and static content. Current form documentation and delivery evidence are in [docs/forms](docs/forms/delivery.md); the earlier API migration is preserved in its [migration record](docs/codex-migration/progress.md).
+
+See the [0.6.1 release notes](docs/release-0.6.1.md) for the admin menu, compatibility, verification and rollback details.
 
 ## Repository scope
 
@@ -14,23 +16,23 @@ For a source checkout, keep the installed folder name:
 git clone https://github.com/sinjie2008/superworld-web-wp.git superworld-core
 ```
 
-To install through WordPress's plugin uploader, build the plugin ZIP with `python tools/package.py` and upload the generated `artifacts/superworld-core-0.3.0.zip`. GitHub's automatic source archive has a different root directory; the packaging command supplies the intended `superworld-core/` root.
+To install through WordPress's plugin uploader, build the plugin ZIP with `python tools/package.py` and upload the generated `artifacts/superworld-core-0.6.1.zip`. GitHub's automatic source archive has a different root directory; the packaging command supplies the intended `superworld-core/` root.
 
 ## Install
 
-1. Build or use `artifacts/superworld-core-0.3.0.zip`. In an authorized WordPress installation, use **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, install and activate. The ZIP contains the `superworld-core/` root and built assets; Composer/Node are not needed on the WordPress server.
-2. Add the actual backend base to `wp-config.php`, before WordPress loads. Include its real project prefix and `/api`; do not point at a Laravel route or an administrative catalog URL:
+1. Build or use `artifacts/superworld-core-0.6.1.zip`. In an authorized WordPress installation, use **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, install and activate. The ZIP contains the `superworld-core/` root and built assets; Composer/Node are not needed on the WordPress server.
+2. Use the saved connection in **Superworld Core → API & Database Management → API & Sync**. For installations using the legacy configuration, set the backend base ending in `/api` before WordPress loads in `wp-config.php`.
 
    ```php
    define('SUPERWORLD_PRODUCT_API_BASE_URL', getenv('SW_PRODUCT_API_BASE_URL'));
    ```
 
    Configure that environment variable in the host's approved settings, or use your actual non-secret URL in server configuration. An unset URL renders a safe unavailable message; it never uses demo products automatically.
-3. Open **Tools → Superworld Core** and run the authenticated health check. Cache invalidation on this page requires administrator capability and a nonce.
+3. In **API & Sync**, click **Check API health** to test the active upstream directly. This works in Local Database and Automatic Fallback modes. **Validate & Connect** separately validates and applies a selected connection.
 4. Add `[superworld_products]` or `[superworld_spec_search]` to an Elementor **Shortcode** widget. The [shortcode guide](docs/codex-migration/shortcode-guide.md) covers all five components, page links and multiple instances. Existing `[superworld_catalog]` and `[superworld_parts]` remain supported.
-5. Add `[superworld_inquiry_cart]` to the configured inquiry destination and `[superworld_support_form type="technical-support" key="main-support"]` to a support page. See the [form guide](docs/forms/guide.md) for all six types, instance-scoped deep links, private storage and notifications. Activation creates only the four form-owned WordPress tables; the product backend remains read-only.
+5. Add `[superworld_inquiry_cart]` to the configured inquiry destination and `[superworld_support_form type="technical-support" key="main-support"]` to a support page. See the [form guide](docs/forms/guide.md) for all six types, instance-scoped deep links, private storage and notifications. The form tables and local catalogue storage use the existing installer. The product backend remains read-only.
 
-Plugin requests use the WordPress HTTP API. Host administrators should configure normal proxy/CA settings when necessary, while retaining TLS verification. The live backend's `no-store` response is respected; there is no product import or background synchronization.
+Managed connections use direct cURL with DNS pinning. The legacy client uses the WordPress HTTP API. Checking API health does not start synchronization.
 
 ## Offline development
 
@@ -52,7 +54,7 @@ The sample series path is then `general/emc/ax-10` with clearly synthetic fixtur
 - `acf-json/` is the single schema source for shared hero fields (Pages and the three CPTs) and event dates. PHP appends this load path and registers the same JSON definitions when needed. It does not redirect other plugins' ACF save paths. Modify schemas in source rather than maintaining duplicate PHP definitions. ACF Pro repeaters are not required or claimed tested.
 - Optional Elementor **Superworld Hero Title** text dynamic tag uses the documented registry and Atomic bridge. Native layout and marketing content remain Elementor elements. Shortcode-generated children are not individually editable native elements.
 
-The new interfaces are `[superworld_products]`, `[superworld_product_category path="general"]`, `[superworld_product_family path="general/emc"]`, `[superworld_product_series path="general/emc/a4k"]` and `[superworld_spec_search]`. Paths can use the documented reference aliases or exact API hierarchy paths. No product records are stored in WordPress.
+The new interfaces are `[superworld_products]`, `[superworld_product_category path="general"]`, `[superworld_product_family path="general/emc"]`, `[superworld_product_series path="general/emc/a4k"]` and `[superworld_spec_search]`. Paths can use the documented reference aliases or exact API hierarchy paths. The selected data source determines whether these views read the API or a saved local snapshot.
 
 Public GET routes under `superworld/v1`: `tree`, `resolve`, `categories`, `series`, `fields`, `parts`, `facets`, `search`. Path resources take the exact `path` query argument. `parts` accepts `page`, `per_page` (1–100), `search`, `sort`, `direction` and nested `filter[field]`/`filter[field][]`; `search` takes `q`. Existing responses remain decoded data; errors use the normal WordPress REST error structure.
 

@@ -1,4 +1,6 @@
 <?php
+use Superworld\Core\Website\AdminMenu;
+
 defined('ABSPATH') || exit;
 ?>
 <div class="wrap">
@@ -10,11 +12,7 @@ defined('ABSPATH') || exit;
         <?php submit_button('Apply', 'secondary', 'submit', false); ?></p>
         <p class="description">Switching off keeps all saved rules. Noindex, discussion settings, forms and the sitemap remain active.</p>
     </form>
-    <nav class="nav-tab-wrapper" aria-label="Public Route Management">
-        <?php foreach (self::TABS as $id => $label): ?>
-            <a class="nav-tab <?php echo $tab === $id ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(self::url($id)); ?>"><?php echo esc_html($label); ?></a>
-        <?php endforeach; ?>
-    </nav>
+    <?php AdminMenu::tabs(AdminMenu::ROUTES, $tab); ?>
     <?php if ($tab === 'settings'): ?>
         <h2>Discussion and site status</h2>
         <?php self::form($tab, $config, 'settings'); ?>
@@ -51,10 +49,10 @@ defined('ABSPATH') || exit;
             <?php if ($edit): ?><a href="<?php echo esc_url(self::url($tab)); ?>">Cancel</a><?php endif; ?></p>
         </form>
         <form method="get">
-            <input type="hidden" name="page" value="<?php echo esc_attr(self::PAGE); ?>">
+            <input type="hidden" name="page" value="<?php echo esc_attr(AdminMenu::ROUTES); ?>">
             <input type="hidden" name="tab" value="<?php echo esc_attr($tab); ?>">
             <p><input type="search" name="s" aria-label="Search rules" value="<?php echo esc_attr($search); ?>">
-            <?php submit_button('Search ' . self::TABS[$tab], 'secondary', 'submit', false); ?></p>
+            <?php submit_button($redirect ? 'Search Redirects' : 'Search Routes', 'secondary', 'submit', false); ?></p>
         </form>
         <table class="widefat striped">
             <thead><tr><th>Source</th><th><?php echo $redirect ? '301 destination' : 'Action'; ?></th><th>Status</th><th>Manage</th></tr></thead>
@@ -77,7 +75,7 @@ defined('ABSPATH') || exit;
     <?php endif; ?>
     <h2>Route Tester</h2>
     <form method="get">
-        <input type="hidden" name="page" value="<?php echo esc_attr(self::PAGE); ?>">
+        <input type="hidden" name="page" value="<?php echo esc_attr(AdminMenu::ROUTES); ?>">
         <input type="hidden" name="tab" value="<?php echo esc_attr($tab); ?>">
         <label>Public path <input type="text" name="test" class="regular-text" value="<?php echo esc_attr($test); ?>" placeholder="/path/" required></label>
         <?php submit_button('Test Route', 'secondary', 'submit', false); ?>

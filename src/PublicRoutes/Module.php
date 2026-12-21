@@ -11,7 +11,6 @@ final class Module
     {
         Discussion::register();
         add_action('wp_sitemaps_init', [Sitemap::class, 'register'], 50);
-        add_action('admin_menu', [Admin::class, 'menu']);
         add_action('admin_post_superworld_public_routes', [Admin::class, 'save']);
         add_action('template_redirect', [self::class, 'dispatch'], -100);
         add_filter('wp_robots', [self::class, 'robots'], 99);

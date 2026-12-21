@@ -63,9 +63,50 @@ Schema `1.0.0`, tracked by `superworld_forms_schema_version`, uses the actual Wo
 
 Schema installation uses `dbDelta`, verifies InnoDB and preserves existing records. No product import or product-backend writes occur. Hourly WordPress cron removes bounded batches of expired drafts/rate counters. The site's normal cron must run for physical cleanup; expiry checks still prevent restoring expired drafts.
 
-Open **Tools → Inquiry Cart Submissions**, **Support Form Submissions** or **Form Settings**. These pages share navigation with existing Superworld Core diagnostics. Administrators with `manage_options` can search reference/name/company/email, filter status/type/date, sort dates, page in batches of 20, inspect every submitted field/product snapshot/category, change Pending/In Progress/Completed and export filtered CSV. Status history records UTC time and user ID. CSV contains structured fields, categories/part numbers, item snapshots and attachment metadata, includes a UTF-8 BOM and neutralizes spreadsheet formula prefixes.
+Open **Superworld Core → Forms Management** with a WordPress account that has `manage_options`. Choose **Inquiry Cart Submissions** or **Support Form Submissions**. Both lists use the local DataTables script and require JavaScript. Search by reference, name, company or email. Filter by status, support form type or inclusive UTC dates. The list updates as you search or change a filter. **Filter** reapplies the current criteria.
 
-Notifications default to disabled. In **Form Settings**, enable delivery, supply valid recipients and select inquiry/support notifications. Delivery uses `wp_mail()` and the site's established mail transport. Mail includes the reference/type/UTC time/summary and protected detail link. Mail failure records `failed` after the database save; retrying the browser submission does not resend mail or duplicate the record. Mail delivery should be configured for the target host during deployment.
+Click a column heading to sort, choose 10, 25, 50 or 100 entries per page, or open **Column visibility** to hide and restore fields. Scroll sideways inside the table to see additional columns. **Back to submissions** preserves filters, sort order, page size and page number.
+
+### Select and delete submissions
+
+- Check individual rows to build a selection across pages. The header checkbox affects only the current page. A partially checked header means some rows on this page are selected.
+- **Select All Filtered Results** selects all matching submissions across pages at that moment. You can then uncheck exceptions. Check the selected count before continuing. **Clear selection** removes all checks. Changing the search or filters clears the selection.
+- The row's **Delete** targets only that submission, even if other rows are checked. To remove a selection, choose **Bulk Actions → Delete → Apply**. Confirm the exact count or cancel. Deletion is permanent and has no Trash step.
+- A submission includes its saved requested products, history, notification state and private attachment associations. Files shared with another submission remain available to that submission. Requested products cannot be individually edited or removed.
+- Review the result after deletion. A failed record is identified by reference and reason. If the connection drops, reload and verify any unconfirmed records before retrying. If a file cannot be verified, check the private storage and saved association before retrying.
+
+### View details
+
+**View details** groups the saved contact, request, appointment and consent fields. Status history includes the UTC timestamp, transition and system or user ID. Support attachments require a protected download. Anonymous records exclude customer fields.
+
+For inquiries, **Requested Products** shows the total product types and requested quantity above a single table. Each row contains the saved part number, quantity, series, category and specifications. The columns cover all categories in that inquiry. A dash (—) marks a missing value. A saved zero stays zero. The catalogue supplies missing labels and units where available.
+
+Search, select a heading to sort, scroll sideways or choose 10, 25, 50 or 100 entries per page. **Column visibility** also lets you show saved product names, IDs, file links and series information. Search and pagination leave the totals unchanged.
+
+### Export one submission
+
+Select **Export Excel (.xlsx)** at the top right of **View details**. The workbook contains only that submission. **Submission Details** includes the reference, UTC dates, status, notification state, saved fields and status history. For inquiries, **Product Details** contains every requested product and its saved specifications, including rows and columns outside the current table view.
+
+Support workbooks use the applicable form fields, including appointment preferences and category and part number pairs where supplied. Each attachment reference includes the address of the attachment on the protected WordPress detail page. Open that address while signed in as an authorized administrator to download the file. Anonymous workbooks omit contact fields and replace original filenames with numbered attachment labels.
+
+### Export submissions
+
+On the submissions list, select **Excel (.xlsx)** or **CSV (.csv)** and click **Export**. The export includes every page matching the applied filters and search in the selected order. Row checkboxes and column visibility do not limit the export.
+
+- Inquiry Excel files contain **Submissions** and **Product Details**. Match the rows by **Reference**. Each product occupies one row, with columns for the specifications present in the selection. The CSV repeats submission information on each product row. Count distinct references to count inquiries.
+- Support exports have one row per submission. Filter by form type for the corresponding remarks heading and applicable fields. Mixed results include the form type and appointment columns. An Anonymous-only export omits customer columns. Additional category and part number pairs are numbered.
+- Excel stores product numbers as text. CSV uses UTF-8 with a byte order mark. A leading apostrophe protects formula-like content and identifiers that spreadsheet programs might convert to numbers or dates. Some CSV readers display that apostrophe. Excel export needs PHP ZIP support.
+- Files contain private submission data. Attachment names and sizes are included. The private storage paths and file contents stay on the server.
+
+### Email notifications
+
+Notifications default to disabled. In **Form Settings → Email Notifications**, enter the primary recipients, enable delivery and choose which kinds of submission to notify. **CC (optional)** accepts comma-separated email addresses. One list applies to Inquiry Cart and all six support types when their notifications are enabled. Clear it to send only to the primary recipients. Save the form settings to apply changes.
+
+The form ignores duplicate addresses and removes primary recipients from CC, ignoring case. If a CC address is invalid, the settings screen displays an error and keeps the previous valid list, excluding any newly selected primary recipients. CC recipients are visible to everyone on that message. Use only authorized addresses.
+
+Notifications use `wp_mail()` and the site's existing mail transport. Each message includes a summary and a link to the protected submission. Mail failure records `failed` after the submission has been saved. Retrying the original browser submission does not resend mail or duplicate the record.
+
+Configure Cloudflare Turnstile in **Form Settings**. Save both keys with protection off. Complete the verification, select the forms to protect, enable Turnstile and save again. A blank secret field preserves the saved secret. Use **Remove saved secret** to clear it explicitly. Failed verification keeps the prior Turnstile configuration.
 
 ## Private attachments and retention
 
@@ -79,7 +120,7 @@ define('SUPERWORLD_FORMS_PRIVATE_DIR', '/absolute/non-public/site-forms');
 
 The plugin refuses a location inside WordPress/the current document root. File permissions and deny rules provide additional protection. Downloads require login, `manage_options`, a valid nonce and the exact submission/attachment association; no public file URL is emitted. Back up the private directory together with the WordPress database. Moving the private directory requires preserving its files and updating the constant.
 
-Submissions and attachments are retained until an applicable, verified administrator-approved WordPress privacy erasure request. **Tools → Export/Erase Personal Data** uses exact verified email association. Anonymous records without an email cannot be located by those tools. File/DB erasure failures retain retry metadata and report retained data for administrator review. Deactivation/uninstallation does not silently delete business records. Establish the site's business retention policy before deployment; the plugin does not auto-purge submissions.
+Submissions and attachments are retained until an authorized administrator deletes them or processes a verified WordPress privacy erasure request. **Tools → Export/Erase Personal Data** uses exact verified email association. Anonymous records without an email cannot be located by those tools. File or database erasure failures retain retry metadata and report retained data for administrator review. Deactivation and uninstallation preserve business records. Establish the site's retention policy before deployment. The plugin does not auto-purge submissions.
 
 ## REST and operational limits
 

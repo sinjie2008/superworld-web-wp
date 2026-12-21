@@ -199,27 +199,105 @@ final class Repository
     /** Privacy tools verify the email association again while locking the row. */
     public function delete(int $id, string $email): bool|\WP_Error
     {
+        return $this->deleteOwned($id, ['email' => $email]);
+    }
+
+    /** Admin actions require the exact immutable identity issued on the originating list. */
+    public function deleteSubmission(int $id, string $kind, string $reference, Attachments $store): bool|\WP_Error
+    {
+        if ($id < 1 || !in_array($kind, ['inquiry', 'support'], true) || $reference === '') {
+            return new \WP_Error('superworld_form_not_found', 'Invalid submission.');
+        }
+        return $this->deleteOwned($id, compact('kind', 'reference'), new SubmissionDeletion($store));
+    }
+
+    private function deleteOwned(int $id, array $owner, ?SubmissionDeletion $files = null): bool|\WP_Error
+    {
+        $failure = new \WP_Error('superworld_form_delete', __('Could not delete the submission. Try again.', 'superworld-core'));
         if ($this->database->query('START TRANSACTION') === false) {
-            return self::storageError();
+            return $failure;
         }
-        $found = $this->database->get_var($this->database->prepare(
-            "SELECT id FROM {$this->tables['submissions']} WHERE id = %d AND email = %s FOR UPDATE", $id, $email
-        ));
-        if ($this->database->last_error !== '') {
+        try {
+            $condition = $files ? 'kind = %s AND reference = %s' : 'email = %s';
+            $row = $this->database->get_row($this->database->prepare(
+                "SELECT kind,reference,item_count,attachments FROM {$this->tables['submissions']} WHERE id = %d AND $condition FOR UPDATE",
+                $id, ...array_values($owner)
+            ), ARRAY_A);
+            if ($this->database->last_error !== '') {
+                throw new \RuntimeException();
+            }
+            if (!$row || ($files && ($row['kind'] !== $owner['kind'] || $row['reference'] !== $owner['reference']))) {
+                $this->database->query('ROLLBACK');
+                return new \WP_Error('superworld_form_not_found', __('Submission no longer matches this list. Refresh and check the selection.', 'superworld-core'));
+            }
+            if ($files && $row['attachments'] !== '[]') {
+                // Associations are JSON on the parent. Lock other owners across both kinds until commit.
+                $others = $this->database->get_col($this->database->prepare(
+                    "SELECT attachments FROM {$this->tables['submissions']} WHERE id <> %d AND attachments <> '[]' FOR UPDATE", $id
+                ));
+                if ($this->database->last_error !== '' || !is_array($others)) {
+                    throw new \RuntimeException();
+                }
+                $ready = $files->prepare($row['attachments'], $others);
+                if (is_wp_error($ready)) {
+                    $this->database->query('ROLLBACK');
+                    return $ready;
+                }
+            }
+            $removed = $this->database->delete($this->tables['items'], ['submission_id' => $id], ['%d']);
+            if ($removed === false || ($files && $removed !== (int) $row['item_count'])
+                || $this->database->delete($this->tables['submissions'], ['id' => $id] + $owner) !== 1) {
+                throw new \RuntimeException();
+            }
+            if ($files && !$files->remove()) {
+                $failure = SubmissionDeletion::error();
+                throw new \RuntimeException();
+            }
+            if ($this->database->query('COMMIT') === false) {
+                throw new \RuntimeException();
+            }
+            return true;
+        } catch (\Throwable) {
+            $restored = !$files || $files->restore();
             $this->database->query('ROLLBACK');
-            return self::readError();
+            return $restored ? $failure : new \WP_Error('superworld_form_restore',
+                __('Deletion failed and a private file could not be restored. Administrator review required.', 'superworld-core'));
         }
-        if (!$found) {
-            $this->database->query('ROLLBACK');
-            return new \WP_Error('superworld_form_not_found', 'Submission not found.');
+    }
+
+    /** Fetch one summary page, or just the identities for an explicit cross-page selection. */
+    public function listSubmissions(string $kind, array $filters, int $page, int $length, bool $identities): array|\WP_Error
+    {
+        [$where, $values] = $this->where($kind, $filters);
+        $sql = "SELECT id,reference FROM {$this->tables['submissions']} WHERE $where";
+        if (!$identities) {
+            $total = $this->database->get_var($this->database->prepare(
+                "SELECT COUNT(*) FROM {$this->tables['submissions']} WHERE $where", ...$values
+            ));
+            if ($this->database->last_error !== '' || $total === null) return self::readError();
+            $length = max(1, min(100, $length));
+            $page = min(max(1, $page), max(1, (int) ceil($total / $length)));
+            $sql = "SELECT id,reference,created_at,form_type,status,fullname,company,email,fields,item_count
+                    FROM {$this->tables['submissions']} WHERE $where ORDER BY " . self::orderBy($filters) . ' LIMIT %d OFFSET %d';
+            array_push($values, $length, ($page - 1) * $length);
         }
-        if ($this->database->delete($this->tables['items'], ['submission_id' => $id], ['%d']) === false
-            || $this->database->delete($this->tables['submissions'], ['id' => $id, 'email' => $email], ['%d', '%s']) !== 1
-            || $this->database->query('COMMIT') === false) {
-            $this->database->query('ROLLBACK');
-            return self::storageError();
+        $rows = $this->database->get_results($this->database->prepare($sql, ...$values), ARRAY_A);
+        if ($this->database->last_error !== '' || !is_array($rows)) return self::readError();
+        if (!$identities) {
+            foreach ($rows as &$row) $row['fields'] = self::decode($row['fields']);
+            unset($row);
         }
-        return true;
+        return ['items' => $rows, 'total' => (int) ($total ?? count($rows)), 'page' => $page];
+    }
+
+    private static function orderBy(array $filters): string
+    {
+        $column = $filters['orderby'] ?? '';
+        if (!in_array($column, ['reference', 'created_at', 'form_type', 'fullname', 'company', 'email', 'item_count', 'status'], true)) {
+            $column = 'created_at';
+        }
+        $direction = strtolower((string) ($filters['order'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
+        return "$column $direction, id $direction";
     }
 
     public function paginate(string $kind, array $filters = [], int $page = 1, int $perPage = 20): array|\WP_Error
@@ -237,11 +315,11 @@ final class Repository
     public function export(string $kind, array $filters = [], int $batch = 200, int $offset = 0): array|\WP_Error
     {
         [$where, $values] = $this->where($kind, $filters);
-        $order = strtolower((string) ($filters['order'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
+        $order = self::orderBy($filters);
         $values[] = max(1, min(500, $batch));
         $values[] = max(0, $offset);
         $rows = $this->database->get_results($this->database->prepare(
-            "SELECT * FROM {$this->tables['submissions']} WHERE $where ORDER BY created_at $order, id $order LIMIT %d OFFSET %d", ...$values
+            "SELECT * FROM {$this->tables['submissions']} WHERE $where ORDER BY $order LIMIT %d OFFSET %d", ...$values
         ), ARRAY_A);
         if ($this->database->last_error !== '' || !is_array($rows)) {
             return self::readError();

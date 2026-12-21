@@ -1,5 +1,9 @@
 # Verification
 
+## Admin navigation and actions in 0.6.1
+
+See the [release verification matrix](docs/release-0.6.1.md#verification) for the disposable WordPress checks, browser coverage and the existing editorial deactivation test failure. Use isolated data for action tests. A health check must make exactly one request to the active upstream even when a working local snapshot can answer health queries. Compare settings, fallback state, cache generation and snapshot data before and after. Do not start a catalogue sync for this test.
+
 ## Inquiry and support forms — 2026-10-24
 
 The 0.3.0 inquiry cart, all six support types, private attachments and administration are verified separately from the earlier read-only migration. See [the form verification report](docs/forms/verification.md), [delivery/rollback](docs/forms/delivery.md), and [paired responsive gallery](docs/forms/evidence/visual/index.html). Database and email mutations use a fresh external WordPress and a separate MySQL instance on port 3317 with synthetic data and a loopback SMTP sink. The working WordPress database and independent product backend are not mutation targets. Temporary verification runners remain outside this plugin. Historical results below retain their original scope.

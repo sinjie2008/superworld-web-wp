@@ -8,9 +8,6 @@ final class Admin
 {
     public function register(): void
     {
-        add_action('admin_menu', static function (): void {
-            add_submenu_page('superworld', __('Superworld Native Widgets', 'superworld-core'), __('Native Widgets', 'superworld-core'), 'manage_options', 'superworld-native-widgets', [self::class, 'page']);
-        });
         add_action('admin_init', static function (): void {
             register_setting('swc_ew_group', Module::OPTION, ['type' => 'array', 'sanitize_callback' => [self::class, 'sanitize'], 'default' => []]);
         });
@@ -41,6 +38,7 @@ final class Admin
             if ($enabled && !in_array($id, $disabled, true)) { continue; }
             echo '<div class="notice notice-warning inline"><p>' . esc_html(sprintf(__('%s is disabled but used by: %s. Re-enable it to render this saved content.', 'superworld-core'), $id, implode(', ', $pages))) . '</p></div>';
         }
+        settings_errors();
         echo '<form action="options.php" method="post">';
         settings_fields('swc_ew_group');
         echo '<input type="hidden" name="swc_ew_settings[enabled]" value="0"><label><input type="checkbox" name="swc_ew_settings[enabled]" value="1" ' . checked($enabled, true, false) . '> ' . esc_html__('Enable native widget module', 'superworld-core') . '</label><table class="widefat striped"><thead><tr><th>' . esc_html__('Disable', 'superworld-core') . '</th><th>' . esc_html__('Widget / stable ID', 'superworld-core') . '</th><th>' . esc_html__('Description and data', 'superworld-core') . '</th><th>' . esc_html__('Availability', 'superworld-core') . '</th></tr></thead><tbody>';

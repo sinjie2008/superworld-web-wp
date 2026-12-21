@@ -1,22 +1,27 @@
 <?php
 declare(strict_types=1);
 
+use Superworld\Core\Website\AdminMenu;
+
 defined('ABSPATH') || exit;
 ?>
 <div class="wrap">
     <h1><?php esc_html_e('Form Settings', 'superworld-core'); ?></h1>
-    <nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e('Superworld Core administration', 'superworld-core'); ?>">
-        <a class="nav-tab" href="<?php echo esc_url(admin_url('admin.php?page=superworld-core')); ?>"><?php esc_html_e('Core Diagnostics', 'superworld-core'); ?></a>
-        <a class="nav-tab" href="<?php echo esc_url(admin_url('admin.php?page=superworld-inquiries')); ?>"><?php esc_html_e('Inquiry Cart Submissions', 'superworld-core'); ?></a>
-        <a class="nav-tab" href="<?php echo esc_url(admin_url('admin.php?page=superworld-support')); ?>"><?php esc_html_e('Support Form Submissions', 'superworld-core'); ?></a>
-        <a class="nav-tab nav-tab-active" href="<?php echo esc_url(admin_url('admin.php?page=superworld-form-settings')); ?>"><?php esc_html_e('Form Settings', 'superworld-core'); ?></a>
-    </nav>
-    <?php settings_errors('superworld_forms_settings'); ?>
+    <?php AdminMenu::tabs(AdminMenu::FORMS, AdminMenu::FORM_SETTINGS); ?>
+    <?php settings_errors(); ?>
     <form method="post" action="options.php" style="max-width:760px;margin-top:20px">
         <?php settings_fields('superworld_forms_settings_group'); ?>
+        <h2><?php esc_html_e('Email Notifications', 'superworld-core'); ?></h2>
         <table class="form-table" role="presentation"><tbody>
             <tr><th scope="row"><?php esc_html_e('Notifications', 'superworld-core'); ?></th><td><label><input type="checkbox" name="superworld_forms_settings[enabled]" value="1" <?php checked($settings['enabled']); ?>> <?php esc_html_e('Send email notifications for new form submissions', 'superworld-core'); ?></label><p class="description"><?php esc_html_e('Email delivery is independent of submission storage; a mail failure does not undo a saved submission.', 'superworld-core'); ?></p></td></tr>
             <tr><th scope="row"><label for="sw-form-recipients"><?php esc_html_e('Recipients', 'superworld-core'); ?></label></th><td><input id="sw-form-recipients" class="regular-text" type="text" name="superworld_forms_settings[recipients]" value="<?php echo esc_attr($settings['recipients']); ?>" autocomplete="off"><p class="description"><?php esc_html_e('Enter one or more email addresses separated by commas or spaces.', 'superworld-core'); ?></p></td></tr>
+            <tr>
+                <th scope="row"><label for="sw-form-cc"><?php esc_html_e('CC (optional)', 'superworld-core'); ?></label></th>
+                <td>
+                    <input id="sw-form-cc" class="regular-text" type="text" name="superworld_forms_settings[cc]" value="<?php echo esc_attr($settings['cc']); ?>" autocomplete="off" aria-describedby="sw-form-cc-help">
+                    <p class="description" id="sw-form-cc-help"><?php esc_html_e('Separate email addresses with commas. Leave blank to send only to the recipients above.', 'superworld-core'); ?></p>
+                </td>
+            </tr>
             <tr><th scope="row"><?php esc_html_e('Submission notifications', 'superworld-core'); ?></th><td>
                 <fieldset><label><input type="checkbox" name="superworld_forms_settings[inquiry]" value="1" <?php checked($settings['inquiry']); ?>> <?php esc_html_e('Inquiry cart submissions', 'superworld-core'); ?></label><br>
                 <label><input type="checkbox" name="superworld_forms_settings[support]" value="1" <?php checked($settings['support']); ?>> <?php esc_html_e('Support form submissions', 'superworld-core'); ?></label></fieldset>

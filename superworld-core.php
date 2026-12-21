@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Superworld Core
  * Description: Superworld website, Elementor presentation, product catalog, inquiry cart and support.
- * Version: 0.6.0
+ * Version: 0.6.1
  * Requires at least: 6.8
  * Requires PHP: 8.3
  * License: GPL-2.0-or-later
@@ -11,7 +11,7 @@
 
 defined('ABSPATH') || exit;
 
-define('SUPERWORLD_CORE_VERSION', '0.6.0');
+define('SUPERWORLD_CORE_VERSION', '0.6.1');
 define('SUPERWORLD_CORE_FILE', __FILE__);
 define('SUPERWORLD_CORE_PATH', __DIR__ . '/');
 

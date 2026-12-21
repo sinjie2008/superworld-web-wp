@@ -3,22 +3,14 @@ declare(strict_types=1);
 
 namespace Superworld\Core\PublicRoutes;
 
+use Superworld\Core\Website\AdminMenu;
 use Superworld\Core\Website\Website;
 
 final class Admin
 {
-    private const PAGE = 'superworld-public-routes';
-    private const TABS = ['routes'=>'Routes', 'redirects'=>'Redirects', 'settings'=>'Settings'];
-
-    public static function menu(): void
-    {
-        add_submenu_page('superworld', 'Public Route Management', 'Public Route Management',
-            'manage_options', self::PAGE, [self::class, 'render']);
-    }
-
     private static function url(string $tab, array $args = []): string
     {
-        return add_query_arg(['page'=>self::PAGE, 'tab'=>$tab] + $args, admin_url('admin.php'));
+        return AdminMenu::url(AdminMenu::ROUTES, $tab, $args);
     }
 
     private static function field(array $input, string $name): string
@@ -33,7 +25,7 @@ final class Admin
         $tab = self::field($_POST, 'tab');
         $config = Policy::settings();
         try {
-            if (!isset(self::TABS[$tab]) || self::field($_POST, 'revision') !== self::revision($config)) {
+            if (!AdminMenu::hasTab(AdminMenu::ROUTES, $tab) || self::field($_POST, 'revision') !== self::revision($config)) {
                 throw new \InvalidArgumentException('Settings changed. Reload before saving.');
             }
             $next = self::change($config, $tab, $_POST);
@@ -161,8 +153,7 @@ final class Admin
     public static function render(): void
     {
         if (!current_user_can('manage_options')) wp_die('Access denied.');
-        $tab = self::field($_GET, 'tab');
-        if (!isset(self::TABS[$tab])) $tab = 'routes';
+        $tab = AdminMenu::tab(AdminMenu::ROUTES);
         $config = Policy::settings();
         $test = self::field($_GET, 'test');
         $search = self::field($_GET, 's');

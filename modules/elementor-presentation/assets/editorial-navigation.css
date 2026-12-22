@@ -71,6 +71,7 @@
 
 /* Archive metadata and action colors use the same editorial treatment on all widths. */
 #main-content .swn-editorial-article .news-list-image img {width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;}
+#main-content.sw-dec-editorial-news .news-results .swn-editorial-article:not([data-swn-product-news="1"],[data-news-category="product"],[data-news-category="releases"],[data-news-category="enhancements"],[data-news-category="eol"]) .news-list-image img[data-swn-image-field="post-image"]:not([src*="-event-logo"]) {object-fit:contain!important;}
 #main-content .swn-editorial-article .swn-editorial-article-meta {border:0!important;box-shadow:none!important;align-items:center!important;min-height:0!important;}
 #main-content .swn-editorial-article .swn-editorial-article-meta .tag {align-self:center!important;width:auto!important;max-width:100%!important;margin:0!important;}
 #main-content .swn-editorial-article .swn-editorial-article-meta [data-swn-text-field=post-date] {align-self:center!important;background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;min-height:0!important;}
@@ -191,9 +192,30 @@
  position:absolute!important;inset:0!important;max-width:100%!important;max-height:100%!important;margin:0!important;transform:none!important;
 }
 
+/* Shared 3:2 News card frame; artwork and detail banners retain their original presentation. */
+#main-content.sw-dec-editorial-news .news-results .swn-editorial-article .news-list-image:has(img[data-swn-image-field="post-image"]:not([src*="-event-logo"])) {
+ aspect-ratio:3/2!important;height:auto!important;min-height:0!important;align-self:start!important;
+}
+
 /* Keep the native News archive hero visible when the legacy mobile intro is clipped. */
 @media (max-width: 1024px) {
   #main-content.sw-dec-editorial-news .swn-editorial-hero-shell > .sw-dec-editorial-hero {
     clip-path: none;
   }
+}
+
+/* Tablet News: a single intrinsic grid row, no phantom template tracks. */
+@media (min-width:768px) and (max-width:1024px) {
+ #main-content.sw-dec-editorial-news .news-results .swn-editorial-article:has(.news-list-image img[data-swn-image-field="post-image"]:not([src*="-event-logo"])) {
+  grid-template-columns:minmax(0,40%) minmax(0,1fr)!important;
+  grid-template-rows:auto!important;grid-auto-rows:auto!important;
+  min-height:0!important;height:auto!important;max-height:none!important;
+ }
+ #main-content.sw-dec-editorial-news .news-results .swn-editorial-article .news-list-image:has(img[data-swn-image-field="post-image"]:not([src*="-event-logo"])) {
+  align-self:center!important;border-inline-end:0!important;
+ }
+ #main-content.sw-dec-editorial-news .news-results .swn-editorial-article:has(.news-list-image img[data-swn-image-field="post-image"]:not([src*="-event-logo"])) .news-list-copy {
+  align-self:stretch!important;height:auto!important;min-height:0!important;max-height:none!important;
+  padding:18px 20px!important;border-inline-start:1px solid #111;
+ }
 }

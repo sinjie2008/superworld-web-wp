@@ -1574,3 +1574,22 @@ body.single-sw_news #main-content.news-detail-page#main-content .sw-dec-editoria
     }
 }
 
+
+/* Separate article copy from its related catalogue section. */
+#main-content.news-detail-page > .elementor-widget-swc-v4-news-product:has([data-sw-component],.editorial-product-relationship-note) {
+    margin-block-start: clamp(24px,2.5vw,32px) !important;
+}
+
+/* Match the top-level header labels across the utility and primary navigation. */
+:where(#app) .site-header :is(.utility .container,.nav-list) > :is(a,button) {
+    text-transform: uppercase !important;
+    font-weight: 600 !important;
+}
+
+/* The same typography on top-level tablet and phone navigation. */
+#swn-mobile-navigation .swn-mobile-list > .swn-navigation-entry > .swn-navigation-link,
+#swn-mobile-navigation .swn-mobile-list > .swn-navigation-entry > details > summary,
+#swn-mobile-navigation .swn-mobile-languages > summary {
+    text-transform: uppercase !important;
+    font-weight: 600 !important;
+}

@@ -26,12 +26,16 @@ trait CollectionPresentation
             $this->start_controls_section('navigation', ['label' => 'Slider']);
             $this->add_control('slider_label', ['label' => 'Accessible name', 'type' => Controls_Manager::TEXT, 'default' => $this->get_title()]);
             $this->add_control('arrows', ['label' => 'Show arrows', 'type' => Controls_Manager::SWITCHER, 'default' => 'yes']);
+            foreach (['prev'=>'Previous slide','next'=>'Next slide'] as $key => $label) {
+                $this->add_control('swn_slide_' . $key, ['type'=>Controls_Manager::TEXT, 'label'=>$label, 'condition'=>['arrows'=>'yes']]);
+            }
             $this->add_control('dots', ['label' => 'Show dots', 'type' => Controls_Manager::SWITCHER, 'default' => 'yes']);
             $this->add_control('advance_by', ['label' => 'Advance by', 'type' => Controls_Manager::SELECT, 'default' => 'item', 'options' => ['item' => 'One item', 'page' => 'One visible page']]);
             $this->add_control('autoplay', ['label' => 'Autoplay', 'type' => Controls_Manager::SWITCHER, 'default' => 'yes']);
             $this->add_control('delay', ['label' => 'Seconds between slides', 'type' => Controls_Manager::NUMBER, 'min' => 3, 'max' => 30, 'step' => 0.5, 'default' => 4.5, 'condition' => ['autoplay' => 'yes']]);
             $this->add_control('pause_button', ['label' => 'Show pause button', 'type' => Controls_Manager::SWITCHER, 'default' => '', 'condition' => ['autoplay' => 'yes']]);
             $this->end_controls_section();
+            ButtonControls::slider($this);
         }
         $this->start_controls_section('presentation', ['label' => 'Cards and layout', 'tab' => Controls_Manager::TAB_STYLE]);
         if ($originalGrid) {
@@ -95,10 +99,12 @@ trait CollectionPresentation
     {
         echo '</div></div>';
         if ($carousel) {
+            $prev = trim(wp_strip_all_tags((string) ($settings['swn_slide_prev'] ?? '')));
+            $next = trim(wp_strip_all_tags((string) ($settings['swn_slide_next'] ?? '')));
             echo '<div class="carousel-controls swn-collection-controls">';
-            if (($settings['arrows'] ?? 'yes') === 'yes') { echo '<button type="button" data-swn-prev aria-label="Previous slide">Prev</button>'; }
+            if (($settings['arrows'] ?? 'yes') === 'yes') { echo '<button type="button" data-swn-prev aria-label="' . esc_attr($prev !== '' ? $prev : 'Previous slide') . '">' . esc_html($prev !== '' ? $prev : 'Prev') . '</button>'; }
             if (($settings['dots'] ?? 'yes') === 'yes') { echo '<div class="swn-carousel-dots" data-swn-dots></div>'; }
-            if (($settings['arrows'] ?? 'yes') === 'yes') { echo '<button type="button" data-swn-next aria-label="Next slide">Next</button>'; }
+            if (($settings['arrows'] ?? 'yes') === 'yes') { echo '<button type="button" data-swn-next aria-label="' . esc_attr($next !== '' ? $next : 'Next slide') . '">' . esc_html($next !== '' ? $next : 'Next') . '</button>'; }
             if (($settings['autoplay'] ?? 'yes') === 'yes' && ($settings['pause_button'] ?? '') === 'yes') { echo '<button type="button" data-swn-pause aria-pressed="false">Pause slideshow</button>'; }
             echo '<span class="sr-only" data-swn-status aria-live="polite"></span></div>';
         }

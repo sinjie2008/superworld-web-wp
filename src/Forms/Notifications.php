@@ -64,6 +64,12 @@ final class Notifications
                 $message[] = $label . ': ' . $fields[$key];
             }
         }
+        if ($submission['kind'] === 'support' && $submission['type'] === 'book-appointment' && !empty($fields['event_id'])) {
+            $groups = SubmissionPresenter::groups($submission);
+            foreach ($groups[__('Appointment preferences', 'superworld-core')] ?? [] as $label => $value) {
+                $message[] = $label . ': ' . $value;
+            }
+        }
         $message[] = 'Products: ' . $submission['item_count'];
         $page = $submission['kind'] === 'inquiry' ? 'superworld-inquiries' : 'superworld-support';
         $message[] = 'View the protected submission: ' . add_query_arg(['page' => $page, 'submission' => $id], admin_url('admin.php'));

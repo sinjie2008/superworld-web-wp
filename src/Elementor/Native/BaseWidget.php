@@ -146,6 +146,13 @@ abstract class BaseWidget extends \Elementor\Widget_Base
         echo '<section id="swc-ew-' . esc_attr($this->get_id()) . '" class="swc-ew swc-ew-' . esc_attr(static::ASSET) . ($extraClasses !== '' ? ' ' . esc_attr($extraClasses) : '') . '" data-swc-ew="' . esc_attr(static::ID) . '"' . $queryAttribute . '>';
     }
     protected function close_root(): void { echo '</section>'; }
+    protected function action_label(array $settings, string $key, string $fallback = ''): string
+    {
+        $raw = $settings['swn_label_' . $key] ?? '';
+        $label = is_string($raw) ? trim(wp_strip_all_tags($raw)) : '';
+        return $label !== '' ? $label : $fallback;
+    }
+
     protected function render_heading(array $settings, bool $center = false): void
     {
         echo '<div class="section-heading' . ($center ? ' center' : '') . '"><h2>' . esc_html(is_scalar($settings['title'] ?? null) ? (string) $settings['title'] : '') . '</h2>';

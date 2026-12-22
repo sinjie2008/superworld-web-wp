@@ -5,6 +5,8 @@ declare(strict_types=1);
 /** @var array $items */
 /** @var \Superworld\Core\Elementor\Native\Widgets\MarketsWidget $this */
 $this->open_root();
+$expand = $this->action_label($settings, 'expand');
+$collapse = $this->action_label($settings, 'collapse');
 $applications = \Superworld\Core\Elementor\Native\DataProvider::manual($settings['applications'] ?? []);
 $keyValue = static fn ($value, string $fallback = ''): string => sanitize_key(is_scalar($value) ? (string) $value : $fallback);
 ?>
@@ -12,7 +14,10 @@ $keyValue = static fn ($value, string $fallback = ''): string => sanitize_key(is
     <div class="section-heading market-section-heading">
         <div><h2><?php echo esc_html(is_scalar($settings['title'] ?? null) ? (string) $settings['title'] : ''); ?></h2>
         <?php if (!empty($settings['description']) && is_string($settings['description'])) : ?><p><?php echo nl2br(esc_html($settings['description'])); ?></p><?php endif; ?></div>
-        <button type="button" data-market-all aria-expanded="false">View All</button>
+        <button type="button" data-market-all aria-expanded="false"<?php
+            if ($expand !== '') { echo ' data-expand-label="' . esc_attr($expand) . '"'; }
+            if ($collapse !== '') { echo ' data-collapse-label="' . esc_attr($collapse) . '"'; }
+        ?>><?php echo esc_html($expand !== '' ? $expand : 'View All'); ?></button>
     </div>
     <div class="market-grid">
         <?php foreach ($items as $index => $market) :
@@ -67,9 +72,9 @@ $keyValue = static fn ($value, string $fallback = ''): string => sanitize_key(is
                     <p class="market-no-results" data-market-no-results hidden>No matching application.</p>
                 </div>
                 <div class="market-actions">
-                    <button class="market-toggle" type="button" aria-expanded="false">View Details</button>
+                    <button class="market-toggle" type="button" aria-expanded="false"><?php echo esc_html($this->action_label($settings, 'details', 'View Details')); ?></button>
                     <?php if ($linkUrl = (is_array($market['link'] ?? null) ? (string) ($market['link']['url'] ?? '') : (is_string($market['link'] ?? null) ? $market['link'] : ''))) : ?>
-                        <a class="button market-more-link" <?php echo $this->link_attributes($market['link']); ?>>Explore <?php echo esc_html($title); ?></a>
+                        <a class="button market-more-link" <?php echo $this->link_attributes($market['link']); ?>><?php echo esc_html($this->action_label($settings, 'explore', 'Explore') . ' ' . $title); ?></a>
                     <?php else : ?><span class="button market-more-link" aria-disabled="true">More details unavailable</span><?php endif; ?>
                 </div>
             </article>

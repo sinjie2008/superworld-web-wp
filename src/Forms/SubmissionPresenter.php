@@ -49,13 +49,22 @@ final class SubmissionPresenter
     {
         $fields = self::fields($row);
         $groups = [];
-        $definitions = FormConfig::fields() + ['consent_at' => ['label' => __('Consent recorded (UTC)', 'superworld-core')]];
+        $definitions = FormConfig::fields() + [
+            'consent_at' => ['label' => __('Consent recorded (UTC)', 'superworld-core')],
+            'event_id' => ['label' => __('Event ID', 'superworld-core')],
+            'event_slug' => ['label' => __('Event slug', 'superworld-core')],
+            'event_title' => ['label' => __('Event title', 'superworld-core')],
+            'event_booth' => ['label' => __('Booth', 'superworld-core')],
+            'event_start' => ['label' => __('Event start', 'superworld-core')],
+            'event_end' => ['label' => __('Event end', 'superworld-core')],
+        ];
         foreach ($definitions + $fields as $key => $_) {
             $text = self::text($fields[$key] ?? null);
             if ($text === '') continue;
             $group = match ($key) {
                 'fullname', 'job', 'phone', 'email', 'company', 'industry', 'country', 'website' => __('Customer information', 'superworld-core'),
-                'appointment_location', 'preferred_date_1', 'preferred_date_2', 'preferred_time_1', 'preferred_time_2' => __('Appointment preferences', 'superworld-core'),
+                'appointment_location', 'preferred_date_1', 'preferred_date_2', 'preferred_time_1', 'preferred_time_2',
+                'event_id', 'event_slug', 'event_title', 'event_booth', 'event_start', 'event_end' => __('Appointment preferences', 'superworld-core'),
                 'consent', 'consent_at' => __('Consent', 'superworld-core'),
                 default => __('Submission details', 'superworld-core'),
             };

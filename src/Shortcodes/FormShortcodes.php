@@ -39,6 +39,7 @@ final class FormShortcodes
         foreach (['session', 'categories', 'cart', 'submit'] as $operation) {
             $urls[$operation] = rest_url('superworld/v1/forms/' . $operation);
         }
+        if ($kind === 'support') $urls['event'] = rest_url('superworld/v1/forms/event');
         $type = FormConfig::normalizeType($atts['type']) ?? 'general-inquiry';
         $config = [
             'kind' => $kind,
@@ -52,6 +53,12 @@ final class FormShortcodes
             'imagePlaceholder' => ProductComponents::localUrl($atts['image_placeholder'], ''),
             'mobilePlaceholder' => ProductComponents::localUrl($atts['mobile_placeholder'], ''),
         ];
+        if (is_array($attributes) && is_array($attributes['button_labels'] ?? null) && $attributes['button_labels']) {
+            $config['buttonLabels'] = $attributes['button_labels'];
+        }
+        if ($kind === 'inquiry' && is_array($attributes) && !empty($attributes['search_url'])) {
+            $config['searchUrl'] = ProductComponents::localUrl($attributes['search_url'], $config['searchUrl']);
+        }
         $challenge = Turnstile::client($kind);
         if ($challenge !== null) $config['turnstile'] = $challenge;
         $this->assets->forms();

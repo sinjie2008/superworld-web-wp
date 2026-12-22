@@ -86,12 +86,12 @@
             }
             if (result.media?.series_product_spec) {
                 download.href = result.media.series_product_spec;
-                download.textContent = 'Download datasheet';
+                download.textContent = root.dataset.labelDatasheet || 'Download datasheet';
                 detail.append(download);
             }
             const compatible = window.SuperworldExactCatalogLink(root.dataset.searchUrl, [series], [...catalog.values()]);
             if (compatible) {
-                const link = node('a', 'View series in Specification Search');
+                const link = node('a', root.dataset.labelSpec || 'View series in Specification Search');
                 link.href = compatible;
                 detail.append(link);
             }
@@ -160,12 +160,12 @@
                 const actions = document.createElement('div');
                 const compatible = window.SuperworldExactCatalogLink(root.dataset.searchUrl, [catalog.get(path)], [...catalog.values()]);
                 if (compatible) {
-                    const search = node('a', 'Search compatible products');
+                    const search = node('a', root.dataset.labelSpec || 'Search compatible products');
                     search.href = compatible;
                     actions.append(search);
                 }
                 if (result.media?.series_product_spec) {
-                    const pdf = node('a', 'Series datasheet');
+                    const pdf = node('a', root.dataset.labelDatasheet || 'Series datasheet');
                     pdf.href = result.media.series_product_spec;
                     actions.append(pdf);
                 }

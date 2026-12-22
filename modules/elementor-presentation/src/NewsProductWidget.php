@@ -62,6 +62,7 @@ final class NewsProductWidget extends \Elementor\Widget_Base
         $this->add_control('body_fallback',['label'=>'Show only when the article body has no product block','type'=>Controls_Manager::SWITCHER,'default'=>'']);
         $this->add_control('show_dimensions',['label'=>'Show dimensions on series table','type'=>Controls_Manager::SWITCHER,'default'=>'','description'=>'Opt in to Length, Width, and Height columns for this series table.']);
         $this->add_control('empty_label',['label'=>'Unavailable message','type'=>Controls_Manager::TEXT,'default'=>'Product details are currently unavailable.']);
+        $this->add_control('inquiry_url', ['label'=>'Inquiry page','type'=>Controls_Manager::URL,'dynamic'=>['active'=>true]]);
         $this->end_controls_section();
         $this->start_controls_section('style',['label'=>'Presentation','tab'=>Controls_Manager::TAB_STYLE]);
         $this->add_responsive_control('padding',['label'=>'Padding','type'=>Controls_Manager::DIMENSIONS,'selectors'=>['{{WRAPPER}}'=>'padding:{{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};']]);
@@ -127,6 +128,8 @@ final class NewsProductWidget extends \Elementor\Widget_Base
         echo (new \Superworld\Core\Shortcodes\ProductComponents(new \Superworld\Core\Core\Assets()))->render([
             'path' => $resource['path'],
             'key' => 'article-product',
+            'inquiry_url' => $s['inquiry_url']['url'] ?? '',
+            'button_labels' => ButtonControls::labels($this->get_name(), $s),
             'section' => $series ? 'table' : 'all',
             'allow_query' => 'no',
             'series_paths' => count($resources) > 1 ? array_keys($resources) : [],

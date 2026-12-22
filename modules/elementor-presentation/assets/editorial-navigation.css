@@ -36,10 +36,10 @@
 }
 #main-content .swn-editorial-article .swn-editorial-article-meta [data-swn-text-field=post-date] {color:#111!important;font-size:13px;}
 #main-content .swn-editorial-article .swn-editorial-article-link {
- position:static!important;display:inline-flex!important;align-items:center;gap:8px;width:auto!important;height:auto!important;
+ position:static!important;display:inline-flex!important;align-items:center;gap:var(--swn-more-gap,8px);width:auto!important;height:auto!important;
  min-height:26px;padding:0!important;background:transparent!important;color:#111!important;border:0!important;white-space:normal;
 }
-#main-content .swn-editorial-article .swn-editorial-article-link::after {content:'›';font-size:18px;}
+#main-content .swn-editorial-article .swn-editorial-article-link::after {content:'›';font-size:var(--swn-more-size,18px);}
 @media(max-width:767px){
  #main-content .swn-editorial-results-shell .swn-editorial-article {grid-template-columns:minmax(0,1fr)!important;}
  #main-content .swn-editorial-article .news-list-image {grid-area:1/1/2/2!important;height:190px!important;min-height:0;}
@@ -75,8 +75,8 @@
 #main-content .swn-editorial-article .swn-editorial-article-meta {border:0!important;box-shadow:none!important;align-items:center!important;min-height:0!important;}
 #main-content .swn-editorial-article .swn-editorial-article-meta .tag {align-self:center!important;width:auto!important;max-width:100%!important;margin:0!important;}
 #main-content .swn-editorial-article .swn-editorial-article-meta [data-swn-text-field=post-date] {align-self:center!important;background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;min-height:0!important;}
-#main-content .swn-editorial-results-shell .news-event-table td:last-child > .button {background:#50c177!important;border-color:#50c177!important;color:#fff!important;}
-#main-content .swn-editorial-results-shell .news-event-table td:last-child > .button:hover {background:#397f53!important;border-color:#397f53!important;}
+#main-content .swn-editorial-results-shell .news-event-table td:last-child > .button {background: var(--swn-action-background-color, #50c177) !important;border-color: var(--swn-action-border-color, #50c177) !important;color: var(--swn-action-color, #fff) !important;}
+#main-content .swn-editorial-results-shell .news-event-table td:last-child > .button:hover {background: var(--swn-action-background-color, #397f53) !important;border-color: var(--swn-action-border-color, #397f53) !important;}
 @media(min-width:1025px) {
  #main-content .swn-editorial-results-shell .news-filters.event-filters {grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,1.3fr)!important;}
 }
@@ -158,8 +158,8 @@
 }
 #main-content .swn-loop.e-pagination-base:where(:has(.swn-page-numbers)) a[data-e-pagination="prev"][aria-controls^="e-collection-loop-layout-"]::after {transform:rotate(135deg);}
 #main-content .swn-loop.e-pagination-base:where(:has(.swn-page-numbers)) a[data-e-pagination][aria-controls^="e-collection-loop-layout-"][aria-disabled="true"] {color:#707070!important;border-color:#ccc;pointer-events:none;}
-#main-content .swn-page-numbers > [aria-current="page"] {background:var(--swn-pagination-active-background,#50C177)!important;border-color:var(--swn-pagination-active-background,#50C177)!important;color:#fff!important;}
-#main-content .swn-calendar-pager > [aria-current="page"] {background:#50C177!important;border-color:#50C177!important;color:#fff!important;}
+#main-content .swn-page-numbers > [aria-current="page"] {background:var(--swn-action-background-color,var(--swn-pagination-active-background,#50C177))!important;border-color:var(--swn-action-border-color,var(--swn-pagination-active-background,#50C177))!important;color:var(--swn-action-color,#fff)!important;}
+#main-content .swn-calendar-pager > [aria-current="page"] {background:var(--swn-action-background-color,#50C177)!important;border-color:var(--swn-action-border-color,#50C177)!important;color:var(--swn-action-color,#fff)!important;}
 
 /* Keep the original anchor bar compact without changing its controls or colors. */
 #main-content .swn-editorial-hero-shell .sw-dec-editorial-hero {margin-block-end:18px!important;}

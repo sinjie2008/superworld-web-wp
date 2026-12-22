@@ -69,6 +69,8 @@ final class QualityCardsWidget extends \Elementor\Widget_Base
     protected function render(): void
     {
         $s = $this->get_settings_for_display();
+        $actions = ButtonControls::labels($this->get_name(), $s);
+        $previewLabel = $actions['preview'] ?? 'View certificate';
         [, $grid, $card] = self::definitions()[$this->name];
         $vault = $this->name === 'swn-certificate-vault';
         $step = $this->name === 'swn-quality-steps';
@@ -89,9 +91,9 @@ final class QualityCardsWidget extends \Elementor\Widget_Base
             if ($preview) {
                 $title = trim((string) ($row['title'] ?? '')) ?: 'Certificate';
                 $dialogTitle = wp_unique_id('swn-cert-title-');
-                echo '<button type="button" class="swn-certificate-view" data-swn-cert-open aria-haspopup="dialog" aria-label="' . esc_attr('View certificate: ' . $title) . '">View certificate <span aria-hidden="true">&#8250;</span></button>';
+                echo '<button type="button" class="swn-certificate-view" data-swn-cert-open aria-haspopup="dialog" aria-label="' . esc_attr($previewLabel . ': ' . $title) . '">' . esc_html($previewLabel) . ' <span aria-hidden="true">&#8250;</span></button>';
                 echo '<dialog class="swn-cert-preview" aria-labelledby="' . esc_attr($dialogTitle) . '">';
-                echo '<div class="swn-cert-preview__bar"><strong id="' . esc_attr($dialogTitle) . '">' . esc_html($title) . '</strong><form method="dialog"><button type="submit" aria-label="Close certificate preview" autofocus>&times;</button></form></div>';
+                echo '<div class="swn-cert-preview__bar"><strong id="' . esc_attr($dialogTitle) . '">' . esc_html($title) . '</strong><form method="dialog"><button type="submit" aria-label="' . esc_attr($actions['close'] ?? 'Close certificate preview') . '" autofocus>&times;</button></form></div>';
                 echo '<img class="swn-cert-preview__document" data-src="' . esc_url($preview[0]) . '" width="' . esc_attr((string) $preview[1]) . '" height="' . esc_attr((string) $preview[2]) . '" alt="' . esc_attr($title . ' certificate document preview') . '"></dialog>';
             } elseif (!$vault && !empty($row['link']['url'])) {
                 $key = 'quality-link-' . $index;

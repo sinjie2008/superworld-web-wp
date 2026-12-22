@@ -99,6 +99,14 @@ export class SeriesTable {
         this.table.setAttribute('aria-label',context.name+(context.showDimensions === true?' Parts and Specifications':' Electrical Characteristics'));
         this.table.querySelector('thead').innerHTML=`<tr role="row"><th class="a4k-select-cell" scope="col">Inquire / Losses Compare</th><th scope="col">Part Number</th>${this.headings.map(label=>`<th scope="col">${headingMarkup(label)}</th>`).join('')}${this.hasDownloadColumn?'<th scope="col">Download</th>':''}</tr>`;
         const options={signal:this.events.signal};
+        this.labels = context.labels || {};
+        for (const [key, selector] of Object.entries({
+            search: '[data-a4k-search-action]', inquire: '.a4k-table-tools [data-a4k-inquiry]',
+            losses: '[data-a4k-losses]', send: '.a4k-compare-bar [data-a4k-inquiry]',
+            previous: '[data-catalog-prev]', next: '[data-catalog-next]',
+        })) {
+            if (this.labels[key]) wrapper.querySelector(selector).textContent = this.labels[key];
+        }
         this.bindInquiryLink(context.inquiryLink, options);
         if (context.showFilters) {
             this.table.querySelector('.a4k-select-cell').textContent = 'Select';
@@ -215,7 +223,7 @@ export class SeriesTable {
             const compare = this.wrapper.querySelector('.a4k-compare-bar');
             compare.firstElementChild.textContent = parts.length ? 'Selected: ' + names : 'No parts selected';
             const action = compare.querySelector('a');
-            action.textContent = parts.length ? 'Inquire Selected' : 'Go to Inquiry';
+            action.textContent = parts.length ? (this.labels.inquire || 'Inquire Selected') : (this.labels.inquiry || 'Go to Inquiry');
             action.href = parts.length ? this.selectedInquiryUrl(this.context.inquiryUrl) : this.context.inquiryUrl;
             this.wrapper.querySelector('[data-a4k-losses]').hidden = !this.context.lossSupported;
         }
@@ -235,7 +243,7 @@ export class SeriesTable {
     }
     downloadMarkup(part) {
         if (!this.context.combinedSources && this.context.showDimensions !== true) {
-            return `<td role="cell" data-label="Download"><span class="button small" aria-disabled="true" title="No specification download is available from the API">PDF</span></td>`;
+            return `<td role="cell" data-label="Download"><span class="button small" aria-disabled="true" title="No specification download is available from the API">${esc(this.labels.pdf || 'PDF')}</span></td>`;
         }
         if (!this.hasDownloadColumn) return '';
         const source = this.context.combinedSources?.get(part.newsSeriesPath);
@@ -245,9 +253,11 @@ export class SeriesTable {
         const assets=partPdfs.length?partPdfs:(seriesPdf?[seriesPdf]:[]);
         const usesSeriesFallback=partPdfs.length===0 && Boolean(seriesPdf);
         return `<td role="cell" data-label="Download">${assets.map(asset=>{
-            const label = usesSeriesFallback && !this.context.showFilters ? 'Series PDF' : assets.length > 1 ? asset.filename : 'PDF';
+            const seriesLabel = usesSeriesFallback && !this.context.showFilters;
+            const custom = seriesLabel ? this.labels.series_pdf : assets.length === 1 && this.labels.pdf;
+            const label = custom || (seriesLabel ? 'Series PDF' : assets.length > 1 ? asset.filename : 'PDF');
             const accessible=usesSeriesFallback?`Download series datasheet for ${part.sku || part.name}`:`Download ${asset.filename} for ${part.sku || part.name}`;
-            return `<a class="button small" href="${esc(asset.url)}" download="${esc(asset.filename)}" aria-label="${esc(accessible)}">${esc(label)}</a>`;
+            return `<a class="button small" href="${esc(asset.url)}" download="${esc(asset.filename)}" aria-label="${esc(custom ? custom + ': ' + accessible : accessible)}">${esc(label)}</a>`;
         }).join('')}</td>`;
     }
     paint(page) {

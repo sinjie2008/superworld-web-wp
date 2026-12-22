@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Superworld\Core\Website;
 
+use Superworld\Core\Forms\EventAppointment;
+
 /** WordPress editorial data rendered in the source's card and archive designs. */
 final class Editorial
 {
@@ -20,6 +22,18 @@ final class Editorial
             $query->set('post_type', 'sw_event'); $query->set('meta_key', 'event_start_datetime');
             $query->set('orderby', 'meta_value'); $query->set('order', 'ASC');
         });
+    }
+
+    /** Optional exhibitor-specific external URL; never fall back to the internal event permalink. */
+    public static function expoPageUrl(int $id): string
+    {
+        $value = get_post_meta($id, 'event_expo_page_url', true);
+        if (!is_string($value) || !preg_match('~^https?://~i', trim($value))) return '';
+        $url = esc_url_raw(trim($value), ['http', 'https']);
+        $parts = wp_parse_url($url);
+        if (!is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) return '';
+        return $url;
     }
 
     public static function seed(): array
@@ -416,10 +430,11 @@ final class Editorial
             $end = self::eventTimestamp((string) get_post_meta($post->ID, 'event_end_datetime', true));
             $url = esc_url(get_permalink($post));
             $registration = esc_url((string) get_post_meta($post->ID, 'event_registration_url', true), ['http', 'https']);
+            $expoUrl = self::expoPageUrl($post->ID);
             $eventStatus = self::eventStatus($post, $now);
             $statusLabels = ['upcoming' => 'Upcoming', 'past' => 'Past', 'cancelled' => 'Cancelled', 'postponed' => 'Postponed'];
             $statusMarkup = isset($statusLabels[$eventStatus]) ? '<p class="event-status event-status-' . esc_attr($eventStatus) . '">' . esc_html($statusLabels[$eventStatus]) . '</p>' : '';
-            $rows .= '<tr data-event-search-item><td data-label="Event"><div class="ph image-cover"><picture><source media="(max-width:1024px)" srcset="' . esc_url(Website::assetUrl() . '/media/placeholder-310x168.svg') . '" width="310" height="168"><img src="' . esc_url(Website::assetUrl() . '/media/placeholder-86x64.svg') . '" width="86" height="64" alt="' . esc_attr($post->post_title) . '"></picture></div><h3 class="news-event-name"><a href="' . $url . '">' . esc_html($post->post_title) . '</a></h3>' . $statusMarkup . '</td><td data-label="Date">' . esc_html(($start ? wp_date('j M (D)', $start) : '') . ' – ' . ($end ? wp_date('j M (D)', $end) : '')) . '</td><td data-label="Location, Booth No"><strong>' . esc_html((string) get_post_meta($post->ID, 'event_venue', true)) . '</strong><br>' . esc_html((string) get_post_meta($post->ID, 'event_booth', true)) . '</td><td data-label="Exhibition website">' . ($registration !== '' ? '<a class="button" href="' . $registration . '" rel="noopener" target="_blank">Exhibition Details</a>' : '<button type="button" disabled aria-label="Exhibition website unavailable">Exhibition Details</button>') . '</td><td data-label="Our Expo Page"><a class="button" href="' . $url . '">Expo Details</a><a class="news-event-appointment" href="' . esc_url(home_url('/support/?type=book-appointment')) . '">Book an Appointment</a></td></tr>';
+            $rows .= '<tr data-event-search-item><td data-label="Event"><div class="ph image-cover"><picture><source media="(max-width:1024px)" srcset="' . esc_url(Website::assetUrl() . '/media/placeholder-310x168.svg') . '" width="310" height="168"><img src="' . esc_url(Website::assetUrl() . '/media/placeholder-86x64.svg') . '" width="86" height="64" alt="' . esc_attr($post->post_title) . '"></picture></div><h3 class="news-event-name"><a href="' . $url . '">' . esc_html($post->post_title) . '</a></h3>' . $statusMarkup . '</td><td data-label="Date">' . esc_html(($start ? wp_date('j M (D)', $start) : '') . ' – ' . ($end ? wp_date('j M (D)', $end) : '')) . '</td><td data-label="Location, Booth No"><strong>' . esc_html((string) get_post_meta($post->ID, 'event_venue', true)) . '</strong><br>' . esc_html((string) get_post_meta($post->ID, 'event_booth', true)) . '</td><td data-label="Exhibition website">' . ($registration !== '' ? '<a class="button" href="' . $registration . '" rel="noopener" target="_blank">Exhibition Details</a>' : '<button type="button" disabled aria-label="Exhibition website unavailable">Exhibition Details</button>') . '</td><td data-label="Our Expo Page">' . ( $expoUrl !== '' ? '<a class="button" href="' . esc_url($expoUrl) . '" target="_blank" rel="noopener noreferrer">Expo Details</a>' : '<span class="button" aria-disabled="true" title="Our Expo Page URL has not been provided.">Expo Details</span>') . '<a class="news-event-appointment" href="' . esc_url(EventAppointment::url($post->ID)) . '">Book an Appointment</a></td></tr>';
         }
         self::inner($dom, $xpath->query('//table/tbody')->item(0), $rows);
         $form = '<form class="news-filters event-filters" method="get" data-sw-editorial-filters><select name="year" aria-label="Year"><option value="">Year</option>';
@@ -510,7 +525,7 @@ final class Editorial
             if (is_string($image) && $image !== '') $galleryItems .= '<figure>' . $image . '</figure>';
         }
         $galleryMarkup = $galleryItems !== '' ? '<div class="event-gallery" aria-label="Event gallery">' . $galleryItems . '</div>' : '';
-        return '<main id="main-content" class="page-main event-detail-page"><nav class="container crumb"><a href="' . esc_url(home_url('/')) . '">HOME</a> &gt; <a href="' . esc_url(home_url('/events/')) . '">EVENTS</a> &gt; <span>' . esc_html($post->post_title) . '</span></nav><div class="container"><div class="hero-panel"><div><h1>' . esc_html($post->post_title) . '</h1><p>' . esc_html($dateRange) . '</p>' . $statusMarkup . '</div></div><section class="section-sm"><h2>' . esc_html($venue) . '</h2><p>' . esc_html($booth) . '</p>' . $locationMarkup . $addressMarkup . wpautop(wp_kses_post($post->post_content)) . $galleryMarkup . '<div class="cta">' . $registrationMarkup . '<a class="button" href="' . esc_url(home_url('/support/?type=book-appointment')) . '">Book an Appointment</a><a class="button" href="' . esc_url(home_url('/events/calendar/')) . '">Event Calendar</a></div></section></div></main>';
+        return '<main id="main-content" class="page-main event-detail-page"><nav class="container crumb"><a href="' . esc_url(home_url('/')) . '">HOME</a> &gt; <a href="' . esc_url(home_url('/events/')) . '">EVENTS</a> &gt; <span>' . esc_html($post->post_title) . '</span></nav><div class="container"><div class="hero-panel"><div><h1>' . esc_html($post->post_title) . '</h1><p>' . esc_html($dateRange) . '</p>' . $statusMarkup . '</div></div><section class="section-sm"><h2>' . esc_html($venue) . '</h2><p>' . esc_html($booth) . '</p>' . $locationMarkup . $addressMarkup . wpautop(wp_kses_post($post->post_content)) . $galleryMarkup . '<div class="cta">' . $registrationMarkup . '<a class="button" href="' . esc_url(EventAppointment::url($post->ID)) . '">Book an Appointment</a><a class="button" href="' . esc_url(home_url('/events/calendar/')) . '">Event Calendar</a></div></section></div></main>';
     }
 
     private static function eventTimestamp(string $value): ?int

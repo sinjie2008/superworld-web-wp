@@ -15,7 +15,7 @@
                     </div>
                     <div class="support-field support-product-category-field" data-support-category>
                         <span class="support-field-label" id="<?= esc_attr($data['instance']) ?>-category-label">Product Category</span>
-                        <button class="support-category-trigger" type="button" data-support-category-trigger aria-labelledby="<?= esc_attr($data['instance']) ?>-category-label <?= esc_attr($data['instance']) ?>-category-summary" aria-haspopup="true" aria-expanded="false" aria-controls="<?= esc_attr($data['instance']) ?>-category-panel"><span id="<?= esc_attr($data['instance']) ?>-category-summary" data-support-category-summary>Select product categories</span></button>
+                        <button class="support-category-trigger" type="button" data-support-category-trigger aria-labelledby="<?= esc_attr($data['instance']) ?>-category-label <?= esc_attr($data['instance']) ?>-category-summary" aria-haspopup="true" aria-expanded="false" aria-controls="<?= esc_attr($data['instance']) ?>-category-panel"><span id="<?= esc_attr($data['instance']) ?>-category-summary" data-support-category-summary><?= esc_html($data['config']['buttonLabels']['categories'] ?? 'Select product categories') ?></span></button>
                         <div class="support-category-panel" id="<?= esc_attr($data['instance']) ?>-category-panel" data-support-category-panel hidden>
                             <label for="<?= esc_attr($data['instance']) ?>-category-search">Search product categories</label>
                             <input id="<?= esc_attr($data['instance']) ?>-category-search" type="search" autocomplete="off" placeholder="Search category or subcategory" data-support-category-search>
@@ -31,7 +31,7 @@
             <?php require __DIR__ . '/form-fields.php'; ?>
             <section class="support-form-section">
                 <h2>Attachment</h2>
-                <label class="support-file-control" for="<?= esc_attr($data['instance']) ?>-attachment"><span data-support-file-name>No file selected</span><strong>Choose file</strong></label>
+                <label class="support-file-control" for="<?= esc_attr($data['instance']) ?>-attachment"><span data-support-file-name>No file selected</span><strong><?= esc_html($data['config']['buttonLabels']['choose'] ?? 'Choose file') ?></strong></label>
                 <input class="sr-only" id="<?= esc_attr($data['instance']) ?>-attachment" name="attachment" type="file" data-support-file accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" aria-describedby="<?= esc_attr($data['instance']) ?>-file-status">
                 <small class="support-help" id="<?= esc_attr($data['instance']) ?>-file-status" data-support-file-status>Maximum allowed file size is 6 MB</small>
             </section>
@@ -39,6 +39,7 @@
                 <section class="support-form-section">
                     <h2>Appointment Location</h2>
                     <div class="support-field support-wide-select"><label class="sr-only" for="<?= esc_attr($data['instance']) ?>-appointment-location">Appointment Location</label><select id="<?= esc_attr($data['instance']) ?>-appointment-location" name="appointment_location"<?= $data['type'] !== 'book-appointment' ? ' disabled' : '' ?>><?php foreach ($data['config']['formConfig']['locations'] as $location): ?><option><?= esc_html($location) ?></option><?php endforeach; ?></select></div>
+                    <p id="<?= esc_attr($data['instance']) ?>-event-details" class="support-help" data-appointment-event role="status" hidden></p>
                 </section>
                 <section class="support-form-section">
                     <h2>Book An Appointment Date</h2>
@@ -58,7 +59,7 @@
             </section>
             <div class="support-form-actions">
                 <label class="support-consent" for="<?= esc_attr($data['instance']) ?>-consent"><input id="<?= esc_attr($data['instance']) ?>-consent" name="consent" type="checkbox" required><span>Kindly consent to the <a href="<?= esc_url(home_url('/terms-of-use/')) ?>" target="_blank" rel="noopener">terms and conditions</a>.</span></label>
-                <button type="submit" data-form-submit>Submit</button>
+                <button type="submit" data-form-submit><?= esc_html($data['config']['buttonLabels']['submit'] ?? 'Submit') ?></button>
             </div>
             <div class="sw-form-honeypot" aria-hidden="true"><label for="<?= esc_attr($data['instance']) ?>-website-confirm">Leave this field empty</label><input id="<?= esc_attr($data['instance']) ?>-website-confirm" name="website_confirm" type="text" tabindex="-1" autocomplete="off"></div>
             <div class="sw-form-status" role="status" aria-live="polite" tabindex="-1" data-form-status></div>

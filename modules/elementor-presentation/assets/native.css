@@ -731,7 +731,7 @@ body.sw-website .swn-document .elementor-widget-swc-v4-news-items > .elementor-w
 }
 @layer swn-reference {
     .news-detail-page .elementor-widget-swc-v4-news-product [data-a4k-inquiry].a4k-primary {
-        background-color: var(--e-global-color-swn_ref_blue, #4c77bb) !important;
+        background-color: var(--swn-action-background-color, var(--e-global-color-swn_ref_blue, #4c77bb)) !important;
         color: #fff;
     }
 }
@@ -1592,4 +1592,49 @@ body.single-sw_news #main-content.news-detail-page#main-content .sw-dec-editoria
 #swn-mobile-navigation .swn-mobile-languages > summary {
     text-transform: uppercase !important;
     font-weight: 600 !important;
+}
+
+/* Elementor Atomic Attributes. "auto" leaves the original per-template rules in charge.
+   On Home the loop and its independently editable heading share one container. */
+.container:is([data-swn-more-size]:not([data-swn-more-size="auto"]),[data-swn-more-gap]:not([data-swn-more-gap="auto"])) > .section-heading {
+    --swn-more-size: initial;
+    --swn-more-gap: initial;
+}
+[data-swn-more-size="8"]  { --swn-more-size: 8px; }
+[data-swn-more-size="9"]  { --swn-more-size: 9px; }
+[data-swn-more-size="12"] { --swn-more-size: 12px; }
+[data-swn-more-size="16"] { --swn-more-size: 16px; }
+[data-swn-more-size="18"] { --swn-more-size: 18px; }
+[data-swn-more-size="20"] { --swn-more-size: 20px; }
+[data-swn-more-size="24"] { --swn-more-size: 24px; }
+[data-swn-more-gap="0"]  { --swn-more-gap: 0px; }
+[data-swn-more-gap="4"]  { --swn-more-gap: 4px; }
+[data-swn-more-gap="8"]  { --swn-more-gap: 8px; }
+[data-swn-more-gap="12"] { --swn-more-gap: 12px; }
+[data-swn-more-gap="14"] { --swn-more-gap: 14px; }
+[data-swn-more-gap="16"] { --swn-more-gap: 16px; }
+[data-swn-more-gap="20"] { --swn-more-gap: 20px; }
+[data-swn-more-gap="24"] { --swn-more-gap: 24px; }
+[data-swn-more-gap="26"] { --swn-more-gap: 26px; }
+[data-swn-more-gap="32"] { --swn-more-gap: 32px; }
+
+/* Only opted-in links or the card loop under an opted-in host receive a replacement.
+   Empty decorative shapes preserve the actual text, including screen-reader suffixes. */
+[data-swn-more-icon="chevron"] { --swn-more-path: polygon(20% 10%,30% 0,80% 50%,30% 100%,20% 90%,60% 50%); }
+[data-swn-more-icon="arrow"] { --swn-more-path: polygon(0 43%,72% 43%,42% 13%,52% 3%,100% 50%,52% 97%,42% 87%,72% 57%,0 57%); }
+[data-swn-more-icon="external"] { --swn-more-path: polygon(15% 0,100% 0,100% 85%,85% 85%,85% 25%,10% 100%,0 90%,75% 15%,15% 15%); }
+#app a:is(.link-arrow,.certification-view-more):is([data-swn-more-icon="arrow"],[data-swn-more-icon="external"],[data-swn-more-icon="chevron"])::after,
+#app :is([data-swn-more-icon="arrow"],[data-swn-more-icon="external"],[data-swn-more-icon="chevron"]) :is(.swn-loop,.swn-home-news-loop) a:is(.link-arrow,.swn-editorial-article-link)::after {
+    content: "";
+    display: inline-block;
+    width: var(--swn-more-size, 1em);
+    height: var(--swn-more-size, 1em);
+    border: 0;
+    background: currentColor;
+    clip-path: var(--swn-more-path);
+    transform: none;
+}
+#app a:is(.link-arrow,.certification-view-more)[data-swn-more-icon="none"]::after,
+#app [data-swn-more-icon="none"] :is(.swn-loop,.swn-home-news-loop) a:is(.link-arrow,.swn-editorial-article-link)::after {
+    content: none;
 }

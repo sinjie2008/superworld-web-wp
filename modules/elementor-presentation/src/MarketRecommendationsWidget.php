@@ -44,6 +44,7 @@ final class MarketRecommendationsWidget extends Widget_Base
     protected function render(): void
     {
         $settings = $this->get_settings_for_display();
+        $actions = ButtonControls::labels($this->get_name(), $settings);
         $paths = preg_split('/\R/u', (string) ($settings['catalog_paths'] ?? '')) ?: [];
         $paths = array_values(array_unique(array_filter(array_map('trim', $paths), RequestValidator::isPath(...))));
         $paths = array_slice($paths, 0, 12);
@@ -51,6 +52,9 @@ final class MarketRecommendationsWidget extends Widget_Base
         echo '<div class="sw-market-recommendation' . ($chips ? ' sw-market-recommendation--chips' : '') . '" data-paths="' . esc_attr(wp_json_encode($paths)) . '"';
         if ($chips) {
             echo ' data-upload-base="' . esc_url(wp_get_upload_dir()['baseurl']) . '" data-detail-id="sw-market-series-' . esc_attr($this->get_id()) . '"';
+        }
+        foreach (['datasheet','spec'] as $key) {
+            if (isset($actions[$key])) { echo ' data-label-' . $key . '="' . esc_attr($actions[$key]) . '"'; }
         }
         echo ' data-tree="' . esc_url(rest_url('superworld/v1/tree')) . '" data-summary="' . esc_url(rest_url('superworld/v1/summary')) . '"';
         echo ' data-search-url="' . esc_url(home_url('/tools/spec-search/')) . '">';
@@ -67,7 +71,7 @@ final class MarketRecommendationsWidget extends Widget_Base
             echo '<p>' . esc_html((string) $settings['reason']) . '</p>';
         }
         if (!empty($settings['condition'])) {
-            echo '<details><summary>Selection notes</summary><p>' . esc_html((string) $settings['condition']) . '</p></details>';
+            echo '<details><summary>' . esc_html($actions['notes'] ?? 'Selection notes') . '</summary><p>' . esc_html((string) $settings['condition']) . '</p></details>';
         }
         if ($chips) {
             echo '</div>';

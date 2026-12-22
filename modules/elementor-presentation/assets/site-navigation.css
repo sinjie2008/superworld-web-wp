@@ -217,6 +217,35 @@ html:has(.swn-mobile-navigation[open]) {
     transform: rotate(135deg);
 }
 
+/* The drawer is generated inside the editable Atomic header. Keep its original
+   open/closed rotations, button sizes, top-level weight and hit areas. */
+.swn-navigation-header[data-swn-drawer-size="8"] { --swn-drawer-size: 8px; }
+.swn-navigation-header[data-swn-drawer-size="10"] { --swn-drawer-size: 10px; }
+.swn-navigation-header[data-swn-drawer-size="12"] { --swn-drawer-size: 12px; }
+.swn-navigation-header[data-swn-drawer-inset="6"] { --swn-drawer-inset: 6px; }
+.swn-navigation-header[data-swn-drawer-inset="10"] { --swn-drawer-inset: 10px; }
+.swn-navigation-header[data-swn-drawer-inset="15"] { --swn-drawer-inset: 15px; }
+.swn-navigation-header[data-swn-drawer-accent="green"] #swn-mobile-navigation {
+    --swn-drawer-accent: var(--e-global-color-swn_ref_green, #50c177);
+}
+.swn-navigation-header[data-swn-drawer-accent="blue"] #swn-mobile-navigation {
+    --swn-drawer-accent: var(--e-global-color-swn_ref_blue, #4c77bb);
+}
+.swn-navigation-header:is([data-swn-drawer-accent="green"],[data-swn-drawer-accent="blue"])
+    #swn-mobile-navigation .swn-navigation-entry :is(a:hover,summary:hover,a:focus-visible,summary:focus-visible,details[open] > summary) {
+    text-decoration: underline;
+    text-decoration-color: var(--swn-drawer-accent);
+}
+.swn-navigation-header:is([data-swn-drawer-size="8"],[data-swn-drawer-size="10"],[data-swn-drawer-size="12"])
+    #swn-mobile-navigation :is(.swn-navigation-entry[data-level="0"] > details > summary, .swn-navigation-entry[data-level="0"] > a:only-child)::after {
+    width: var(--swn-drawer-size);
+    height: var(--swn-drawer-size);
+}
+.swn-navigation-header:is([data-swn-drawer-inset="6"],[data-swn-drawer-inset="10"],[data-swn-drawer-inset="15"])
+    #swn-mobile-navigation :is(.swn-navigation-entry[data-level="0"] > details > summary, .swn-navigation-entry[data-level="0"] > a:only-child)::after {
+    right: var(--swn-drawer-inset);
+}
+
 .swn-navigation-entry .swn-navigation-branch-button {
     position: absolute;
     right: 0;

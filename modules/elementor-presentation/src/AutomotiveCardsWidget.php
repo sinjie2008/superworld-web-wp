@@ -81,7 +81,12 @@ final class AutomotiveCardsWidget extends \Elementor\Widget_Base
         $catalog = CatalogCardsWidget::catalog();
         $items = array_values(array_filter(is_array($settings['items'] ?? null) ? $settings['items'] : [], 'is_array'));
         $used = [];
-        echo '<div class="subapp-list">';
+        $labels = ButtonControls::labels($this->get_name(), $settings);
+        $search = trim(wp_strip_all_tags((string) ($settings['search_label'] ?? '')));
+        echo '<div class="subapp-list"';
+        if ($search !== '' && $search !== 'Search compatible products') { echo ' data-swn-search-label="' . esc_attr($search) . '"'; }
+        if (isset($labels['support'])) { echo ' data-swn-support-label="' . esc_attr($labels['support']) . '"'; }
+        echo '>';
         foreach ($items as $index=>$row) {
             $key = sanitize_title(trim((string) ($row['key'] ?? '')) ?: (string) ($row['title'] ?? ''));
             $key = $key ?: 'application';

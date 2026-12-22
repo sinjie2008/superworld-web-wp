@@ -147,7 +147,7 @@ export class CatalogComponent {
             this.status.setAttribute('role', 'alert');
             this.status.textContent = 'Product data is unavailable. Please try again.';
             const retry = document.createElement('button');
-            retry.type = 'button'; retry.textContent = 'Retry';
+            retry.type = 'button'; retry.textContent = this.config.buttonLabels?.retry || 'Retry';
             retry.addEventListener('click', () => void this.load(path, target), { once: true });
             this.status.append(' ', retry);
         } finally {
@@ -171,7 +171,7 @@ export class CatalogComponent {
             }).join('');
             return `<section class="section"><div class="container">
                 <div class="section-heading"><h2>${this.pathLink(root,root.name.toUpperCase())}${hint}</h2>
-                    <a class="link-arrow" href="${escapeHtml(this.link(root.path))}" data-swc-path="${escapeHtml(root.path)}">View More</a></div>
+                    <a class="link-arrow" href="${escapeHtml(this.link(root.path))}" data-swc-path="${escapeHtml(root.path)}">${escapeHtml(this.config.buttonLabels?.more || 'View More')}</a></div>
                 <div class="category-columns">${families}</div>
             </div></section>`;
         }).join('') || '<div class="container"><p>No catalog entries found.</p></div>';
@@ -399,7 +399,7 @@ export class CatalogComponent {
             if (!safeMedia(source)) return '—';
             const pdf = useFileDownloads ? pdfMediaAsset(row, key) : null;
             const download = pdf ? ` download="${escapeHtml(pdf.filename)}"` : '';
-            return `<a class="button small" href="${escapeHtml(pdf?.url ?? source)}"${download}>Download</a>`;
+            return `<a class="button small" href="${escapeHtml(pdf?.url ?? source)}"${download}>${escapeHtml(this.config.buttonLabels?.download || 'Download')}</a>`;
         }
         return escapeHtml(row.specifications?.[column.key]?.display || '—');
     }
@@ -430,6 +430,7 @@ export class CatalogComponent {
         this.view.innerHTML = '<div class="container a4k-shell sw-series-fragment" data-series-section="table"><section class="a4k-section">' + seriesMarkup() + '</section></div>';
         const wrapper = this.view.querySelector('[data-a4k-product-table]');
         const table = new SeriesTable(wrapper, {
+            labels: this.config.buttonLabels,
             name: 'Selected series', signal, page, fields: [...fields.values()], showFilters: false,
             combinedSources: new Map(sources.map(source => [source.path, source])),
             loadParts: options => combinedParts(this.api, sources, options),
@@ -474,12 +475,13 @@ export class CatalogComponent {
         this.root.dataset.catalogSeriesId=String(node.id);
         const wrapper=this.view.querySelector('[data-a4k-product-table]');
         if(!wrapper)return;
-        if (presentation) bindSeriesPresentation(presentation, detail, fullSummary, signal);
+        if (presentation) bindSeriesPresentation(presentation, detail, fullSummary, signal, this.config.buttonLabels);
         // News part numbers lead to their live series specifications, as in the demo.
         const articleRoute = this.root.closest('.news-detail-page') && this.config.routeUrls?.[node.path];
         const partHref = articleRoute ? new URL(articleRoute, location.href) : null;
         if (partHref) partHref.hash = 'specifications';
         const table=new SeriesTable(wrapper,{
+            labels: this.config.buttonLabels,
             partHref:partHref?.href,
             api:this.api,path:node.path,fields:activeFields,allFields:detail.fields,page,signal,
             name:detail.resource.name,image,anchor:presentation ? 'specifications' : anchor,inquiryUrl:this.config.inquiryUrl,

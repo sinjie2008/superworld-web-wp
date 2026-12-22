@@ -120,6 +120,7 @@ export class SpecificationSearchRenderer {
     this.state = state;
     this.dom = dom;
     this.query = query;
+    this.labels = query?.config?.buttonLabels || {};
     this.actions = actions;
     this.listenerControllers = new Map();
   }
@@ -479,7 +480,7 @@ export class SpecificationSearchRenderer {
         link.className = "btn btn-sm btn-outline-secondary";
         link.href = value;
         link.download = `${product.sku || "product"}.pdf`;
-        link.textContent = "Download";
+        link.textContent = this.labels.download || "Download";
         cell.append(link);
       }
       return;
@@ -526,11 +527,11 @@ export class SpecificationSearchRenderer {
     container.replaceChildren();
     container.append(
       this.makePageButton(
-        "Previous",
+        this.labels.previous || "Previous",
         Math.max(1, this.state.table.page - 1),
         {
           disabled: this.state.table.page === 1,
-          ariaLabel: "Previous page",
+          ariaLabel: this.labels.previous || "Previous page",
           signal,
         },
       ),
@@ -562,11 +563,11 @@ export class SpecificationSearchRenderer {
     }
     container.append(
       this.makePageButton(
-        "Next",
+        this.labels.next || "Next",
         Math.min(pageCount, this.state.table.page + 1),
         {
           disabled: this.state.table.page === pageCount,
-          ariaLabel: "Next page",
+          ariaLabel: this.labels.next || "Next page",
           signal,
         },
       ),
@@ -576,8 +577,9 @@ export class SpecificationSearchRenderer {
   renderInquiryAction() {
     const count = this.state.inquiryProductSkus.size;
     this.dom["inquiry-button"].disabled = count === 0;
+    const label = this.labels.inquiry || "Inquiry";
     this.dom["inquiry-button"].textContent =
-      count > 0 ? `Inquiry (${count})` : "Inquiry";
+      count > 0 ? `${label} (${count})` : label;
   }
 
   renderTable() {

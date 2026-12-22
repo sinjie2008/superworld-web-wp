@@ -26,7 +26,7 @@ final class Routes
     public function register(): void
     {
         add_action('rest_api_init', function (): void {
-            foreach (['session' => 'session', 'categories' => 'categories', 'cart' => 'cart'] as $route => $method) {
+            foreach (['session' => 'session', 'categories' => 'categories', 'cart' => 'cart', 'event' => 'event'] as $route => $method) {
                 register_rest_route('superworld/v1', '/forms/' . $route, [
                     'methods' => $route === 'cart' ? ['GET', 'POST'] : 'GET',
                     'permission_callback' => [$this, 'permission'],
@@ -74,6 +74,24 @@ final class Routes
         }
         $issued = $this->session->issue();
         return is_wp_error($issued) ? $issued : self::response($issued);
+    }
+
+    /** Public event data only. Reading a deep link does not require a form session. */
+    public function event(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $event = EventAppointment::resolve($request->get_param('event'));
+        if (!$event) return new \WP_Error('superworld_event_unavailable', EventAppointment::UNAVAILABLE, ['status' => 404]);
+
+        $dates = [];
+        $first = new \DateTimeImmutable($event['event_start'], wp_timezone());
+        $last = new \DateTimeImmutable($event['event_end'], wp_timezone());
+        foreach (new \DatePeriod($first, new \DateInterval('P1D'), $last, \DatePeriod::INCLUDE_END_DATE) as $day) {
+            $dates[] = $day->format('Y-m-d');
+        }
+        return self::response([
+            'slug' => $event['event_slug'], 'title' => $event['event_title'],
+            'location' => $event['appointment_location'], 'booth' => $event['event_booth'], 'dates' => $dates,
+        ]);
     }
 
     public function categories(\WP_REST_Request $request): \WP_REST_Response|\WP_Error

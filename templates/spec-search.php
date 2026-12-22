@@ -37,7 +37,7 @@
               <h2 class="section-title" id="<?= esc_attr($data['instance']) ?>-filters-title" data-spec-id="filters-title">Series &amp; custom fields</h2>
             </div>
             <button class="btn btn-sm btn-outline-secondary" id="<?= esc_attr($data['instance']) ?>-clear-filters" type="button" data-spec-id="clear-filters">
-              Clear
+              <?= esc_html($data['config']['buttonLabels']['clear'] ?? 'Clear') . "\n" ?>
             </button>
           </div>
           <div class="selected-filters" id="<?= esc_attr($data['instance']) ?>-selected-filters" data-spec-id="selected-filters"></div>
@@ -72,10 +72,10 @@
               <span>entries</span>
             </label>
             <button class="btn results-search-button" id="<?= esc_attr($data['instance']) ?>-table-search-submit" type="button" data-spec-id="table-search-submit">
-              Search
+              <?= esc_html($data['config']['buttonLabels']['search'] ?? 'Search') . "\n" ?>
             </button>
             <button class="btn results-inquiry-button" id="<?= esc_attr($data['instance']) ?>-inquiry-button" type="button" disabled="" data-spec-id="inquiry-button">
-              Inquiry
+              <?= esc_html($data['config']['buttonLabels']['inquiry'] ?? 'Inquiry') . "\n" ?>
             </button>
           </div>
 

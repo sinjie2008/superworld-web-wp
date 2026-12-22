@@ -170,7 +170,17 @@ final class FormConfig
             $errors['timeline'] = 'Choose an available project timeline.';
         }
         if ($kind === 'support' && $type === 'book-appointment') {
-            if (($clean['appointment_location'] ?? '') !== '' && !in_array($clean['appointment_location'], self::locations(), true)) {
+            $event = null;
+            $location = $fields['appointment_location'] ?? '';
+            if (is_string($location) && str_starts_with($location, 'event:')) {
+                // Check the exact option value. Never accept a browser's display text or snapshot.
+                $event = EventAppointment::resolve(substr($location, 6));
+                if (!$event) {
+                    $errors['appointment_location'] = EventAppointment::UNAVAILABLE;
+                } else {
+                    $clean = array_replace($clean, $event);
+                }
+            } elseif (($clean['appointment_location'] ?? '') !== '' && !in_array($clean['appointment_location'], self::locations(), true)) {
                 $errors['appointment_location'] = 'Choose an available appointment location.';
             }
             foreach (['preferred_date_1', 'preferred_date_2'] as $key) {
@@ -178,8 +188,10 @@ final class FormConfig
                     continue;
                 }
                 $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $clean[$key]);
-                if (!$date || $date->format('Y-m-d') !== $clean[$key]) {
+                if (!$date || $date->format('Y-m-d') !== $clean[$key] || ($event && $fields[$key] !== $clean[$key])) {
                     $errors[$key] = 'Enter a valid date.';
+                } elseif ($event && ($clean[$key] < $event['event_start'] || $clean[$key] > $event['event_end'])) {
+                    $errors[$key] = 'Choose a date during the selected event.';
                 }
             }
             foreach (['preferred_time_1', 'preferred_time_2'] as $key) {

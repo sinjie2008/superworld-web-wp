@@ -1,4 +1,4 @@
-import {getApi} from './api.js';
+import {getApi, localUrl} from './api.js';
 import {getCart} from './cart.js';
 import {ProductCategories, escapeHtml as esc} from './categories.js';
 
@@ -40,6 +40,7 @@ export class FormComponent {
     constructor(root, config) {
         this.root = root;
         this.config = config;
+        this.labels = config.buttonLabels || {};
         this.rules = config.formConfig;
         this.api = getApi(config);
         this.events = new AbortController();
@@ -71,7 +72,7 @@ export class FormComponent {
             this.applyType(this.typeFromUrl());
             this.typeControl.addEventListener('change', () => { this.applyType(this.typeControl.value); this.syncTypeUrl(); }, {signal});
             window.addEventListener('popstate', () => this.applyType(this.typeFromUrl()), {signal});
-            this.categories = new ProductCategories(root.querySelector('[data-support-category]'), this.api, signal);
+            this.categories = new ProductCategories(root.querySelector('[data-support-category]'), this.api, signal, this.labels.categories);
             this.file = root.querySelector('[data-support-file]');
             this.file.addEventListener('change', () => this.validateFile(), {signal});
         } else {
@@ -118,17 +119,92 @@ export class FormComponent {
     typeFromUrl() {
         const params = new URL(location.href).searchParams;
         const candidates = [params.get(this.config.queryPrefix + 'type')];
+        if (params.has(this.config.queryPrefix + 'event')) candidates.push('book-appointment');
         if (supportCount() === 1 && !this.config.disableLegacyQuery) {
             for (const key of ['type', 'request', 'support', 'inquiry', 'help']) candidates.push(params.get(key));
+            if (this.eventFromUrl(params) !== null) candidates.push('book-appointment');
             const first = params.entries().next().value;
-            if (first) candidates.push(first[1] || first[0]);
+            if (first && !first[0].startsWith('swf_')) candidates.push(first[1] || first[0]);
         }
         return candidates.map(value => normalizeType(value, this.rules)).find(Boolean) || normalizeType(this.config.initialType, this.rules) || 'general-inquiry';
+    }
+
+    eventFromUrl(params = new URL(location.href).searchParams) {
+        const keys = [this.config.queryPrefix + 'event'];
+        if (supportCount() === 1 && !this.config.disableLegacyQuery) keys.push('event');
+        for (const key of keys) {
+            // Missing means office mode. Blank, array and duplicate identifiers fail closed.
+            if ([...params.keys()].some(name => name.startsWith(key + '['))) return '';
+            const values = params.getAll(key);
+            if (values.length) return values.length === 1 ? values[0] : '';
+        }
+        return null;
+    }
+
+    async setAppointment(slug) {
+        if (this.appointmentSlug === slug) return;
+        this.appointmentSlug = slug;
+        this.eventRequest?.abort();
+        const location = this.form.elements.namedItem('appointment_location');
+        const note = this.root.querySelector('[data-appointment-event]');
+        const eventMode = slug !== null;
+        this.eventBlocked = eventMode;
+        if (!eventMode && note.hidden) return; // Keep the existing office controls and any restored values.
+        note.hidden = !eventMode;
+        note.classList.remove('is-error');
+        note.setAttribute('role', 'status');
+        note.textContent = eventMode ? 'Checking event availability…' : '';
+        this.clearFieldError(location);
+        if (eventMode) location.setAttribute('aria-describedby', note.id);
+        else location.removeAttribute('aria-describedby');
+        const controls = ['preferred_date_1', 'preferred_date_2'].map(name => {
+            const old = this.form.elements.namedItem(name);
+            this.clearFieldError(old);
+            const control = document.createElement(eventMode ? 'select' : 'input');
+            if (eventMode) control.add(new Option('Select date', ''));
+            else control.type = 'date';
+            control.name = name;
+            control.id = old.id;
+            if (old.dataset.required) control.dataset.required = old.dataset.required;
+            old.replaceWith(control);
+            return control;
+        });
+        if (!eventMode) {
+            location.replaceChildren(...this.rules.locations.map(label => new Option(label, label)));
+            return;
+        }
+
+        location.replaceChildren(new Option('Event appointment', 'event:'));
+        const request = this.eventRequest = new AbortController();
+        try {
+            if (!slug || !this.config.urls.event) throw new Error();
+            const url = new URL(localUrl(this.config.urls.event));
+            url.searchParams.set('event', slug);
+            const event = await this.api.send(url.href, {signal: request.signal});
+            if (request.signal.aborted) return;
+            if (event.slug !== slug || !event.title || !Array.isArray(event.dates) || !event.dates.length) throw new Error();
+            const format = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+            for (const control of controls) {
+                for (const date of event.dates) control.add(new Option(format.format(new Date(date + 'T00:00:00Z')), date));
+            }
+            location.replaceChildren(new Option(event.title, 'event:' + slug, true, true));
+            note.textContent = [event.location, event.booth ? 'Booth ' + event.booth : 'Booth to be confirmed'].filter(Boolean).join(' · ');
+            this.eventBlocked = false;
+        } catch (error) {
+            if (request.signal.aborted) return;
+            note.classList.add('is-error');
+            note.setAttribute('role', 'alert');
+            note.textContent = error.code === 'superworld_event_unavailable' || !slug
+                ? 'This event is unavailable or has ended. Please choose an upcoming event from the calendar.'
+                : 'Event details could not be loaded. Please reload the page before booking.';
+        }
+        this.syncSubmit();
     }
 
     applyType(type) {
         this.type = normalizeType(type, this.rules) || 'general-inquiry';
         this.typeControl.value = this.type;
+        if (this.type === 'book-appointment') void this.setAppointment(this.eventFromUrl());
         const sections = [[this.root.querySelector('[data-contact-business]'), this.type !== 'anonymous'], [this.root.querySelector('[data-appointment-fields]'), this.type === 'book-appointment']];
         for (const [section, active] of sections) {
             section.hidden = !active;
@@ -142,6 +218,7 @@ export class FormComponent {
             if (Object.hasOwn(this.rules.fields || {}, control.name)) control.required = !control.disabled && required.has(control.name);
         }
         this.root.dataset.formType = this.type;
+        this.syncSubmit();
     }
 
     syncTypeUrl() {
@@ -205,7 +282,7 @@ export class FormComponent {
         const changed = this.renderedItems !== this.cart.items || this.renderedLoaded !== this.cart.loaded;
         if (changed) {
             if (!this.cart.loaded) container.innerHTML = '<div class="inquiry-empty" role="status">Loading selected products…</div>';
-            else if (!this.cart.items.length) container.innerHTML = `<div class="inquiry-empty"><h3>Your inquiry cart is empty.</h3><a class="button" href="${esc(this.config.searchUrl)}">Search Products</a></div>`;
+            else if (!this.cart.items.length) container.innerHTML = `<div class="inquiry-empty"><h3>Your inquiry cart is empty.</h3><a class="button" href="${esc(this.config.searchUrl)}">${esc(this.labels.products || 'Search Products')}</a></div>`;
             else container.innerHTML = this.cart.items.map((item, index) => this.cartRow(item, index)).join('');
             this.renderedItems = this.cart.items;
             this.renderedLoaded = this.cart.loaded;
@@ -243,7 +320,7 @@ export class FormComponent {
         const image = safeAsset(item.image);
         const pdf = safeAsset(item.pdf || item.datasheet);
         const imageHtml = image ? '<img src="' + esc(image) + '" alt="' + esc(sku) + '" width="168" height="112" loading="lazy">' : '<span class="cart-image-unavailable">Image unavailable</span>';
-        const link = pdf ? '<a class="cart-download" href="' + esc(pdf) + '" target="_blank" rel="noopener" download aria-label="Download specification for ' + esc(sku) + '">Download</a>' : 'PDF unavailable';
+        const link = pdf ? '<a class="cart-download" href="' + esc(pdf) + '" target="_blank" rel="noopener" download aria-label="' + esc(this.labels.download || 'Download') + ' specification for ' + esc(sku) + '">' + esc(this.labels.download || 'Download') + '</a>' : 'PDF unavailable';
         const source = item.catalogSource === 'snapshot' ? '<p class="cart-data-source">Synchronized catalog data</p>' : '';
         const values = specs.length ? specs.map(([k,v])=>cell(fieldLabel(k),esc(v))).join('') : cell('Technical specifications','Unavailable');
         return '<div class="cart-row" data-cart-row="' + esc(item.id) + '"><div class="cart-number"><span class="cart-item-label">Item </span>' + (index+1) + '</div>'
@@ -252,7 +329,7 @@ export class FormComponent {
             + '<div class="cart-category"><strong>Category</strong><p>' + categories.map(esc).join(' &gt; ') + '</p></div></div><dl class="cart-specs">' + values + cell('Specification',link) + '</dl></div>'
             + '<div class="cart-quantity"><span class="cart-quantity-label">Quantity</span><div class="quantity"><button type="button" data-cart-quantity="' + esc(item.id) + '" data-delta="1" aria-label="Increase quantity for ' + esc(sku) + '">+</button>'
             + '<output aria-label="Quantity for ' + esc(sku) + '">' + esc(item.quantity) + '</output><button type="button" data-cart-quantity="' + esc(item.id) + '" data-delta="-1" aria-label="Decrease quantity for ' + esc(sku) + '">−</button></div>'
-            + '<button class="cart-remove" type="button" data-cart-remove="' + esc(item.id) + '" aria-label="Remove ' + esc(sku) + ' from inquiry">Remove</button></div></div>';
+            + '<button class="cart-remove" type="button" data-cart-remove="' + esc(item.id) + '" aria-label="' + esc(this.labels.remove || 'Remove') + ' ' + esc(sku) + ' from inquiry">' + esc(this.labels.remove || 'Remove') + '</button></div></div>';
     }
 
 
@@ -263,14 +340,15 @@ export class FormComponent {
         if (retry) {
             status.append(document.createTextNode(' '));
             const button = document.createElement('button');
-            button.type = 'button'; button.dataset.cartRetry = ''; button.textContent = 'Retry cart';
+            button.type = 'button'; button.dataset.cartRetry = ''; button.textContent = this.labels.retry || 'Retry cart';
             status.append(button);
         }
     }
 
     syncSubmit() {
-        this.submitButton.disabled = this.submitting || (this.cart ? !this.cart.loaded || !this.cart.items.length || this.cart.busy : false);
-        this.submitButton.textContent = this.submitting ? 'Submitting…' : 'Submit';
+        this.submitButton.disabled = this.submitting || (this.type === 'book-appointment' && this.eventBlocked)
+            || (this.cart ? !this.cart.loaded || !this.cart.items.length || this.cart.busy : false);
+        this.submitButton.textContent = this.submitting ? (this.labels.submitting || 'Submitting…') : (this.labels.submit || 'Submit');
     }
 
     clearFieldError(control) {
@@ -311,6 +389,7 @@ export class FormComponent {
 
     async submit() {
         if (this.submitting || this.events.signal.aborted) return;
+        if (this.type === 'book-appointment' && this.eventBlocked) return;
         if (this.file && !this.validateFile()) { this.file.reportValidity(); return; }
         if (!this.form.reportValidity()) return;
         if (this.cart && (!this.cart.loaded || !this.cart.items.length || this.cart.busy)) {
@@ -364,7 +443,7 @@ export class FormComponent {
             this.showErrors(error.fields);
             if (error.code === 'superworld_form_idempotency') {
                 const button = document.createElement('button');
-                button.type = 'button'; button.dataset.newRequest = ''; button.textContent = 'Start a new request';
+                button.type = 'button'; button.dataset.newRequest = ''; button.textContent = this.labels.restart || 'Start a new request';
                 this.status.append(document.createTextNode(' '), button);
             }
         } finally {
@@ -380,6 +459,7 @@ export class FormComponent {
 
     destroy() {
         this.events.abort();
+        this.eventRequest?.abort();
         if (this.widget != null) window.turnstile.remove(this.widget);
         this.unsubscribe?.();
     }

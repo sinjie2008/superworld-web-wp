@@ -22,6 +22,7 @@ final class SpecificationShortcode
     public function render(array|string $attributes = []): string
     {
         $atts = shortcode_atts(['key' => 'spec', 'inquiry_url' => '', 'catalog_url' => '', 'catalog_key' => 'products', 'title' => ''], $attributes, 'superworld_spec_search');
+        $labels = is_array($attributes) && is_array($attributes['button_labels'] ?? null) ? $attributes['button_labels'] : [];
         $baseKey = is_string($atts['key']) && preg_match('/\A[a-z0-9_-]{1,40}\z/D', $atts['key']) ? $atts['key'] : 'spec';
         $key = ComponentKeys::allocate($baseKey);
         $this->count++;
@@ -29,7 +30,7 @@ final class SpecificationShortcode
         if (isset($_GET[$pathKey]) && is_string($_GET[$pathKey])) {
             $path = wp_unslash($_GET[$pathKey]);
             if ($path !== '' && RequestValidator::isPath($path)) {
-                return (new ProductComponents($this->assets))->renderInstance(['path' => $path, 'inquiry_url' => $atts['inquiry_url']], $key);
+                return (new ProductComponents($this->assets))->renderInstance(['path' => $path, 'inquiry_url' => $atts['inquiry_url'], 'button_labels' => $labels], $key);
             }
         }
         $urls = [];
@@ -50,6 +51,7 @@ final class SpecificationShortcode
             'catalogQueryKey' => 'swc_' . $catalogKey . '_path',
             'routeUrls' => apply_filters('superworld_core/catalog_route_urls', []),
             'rootOrder' => apply_filters('superworld_core/spec_root_order', []),
+            ...($labels ? ['buttonLabels'=>$labels] : []),
             'title' => is_string($atts['title']) ? wp_strip_all_tags($atts['title']) : '',
         ]]);
     }

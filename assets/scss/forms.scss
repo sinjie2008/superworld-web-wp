@@ -204,11 +204,11 @@
 #app #main-content .sw-forms-island .inquiry-form button[data-form-submit] {
   min-width:min(100%,196px);
   min-height:50px;
-  color:#fff!important;
-  background:#50c177!important;
-  border-color:#50c177!important;
+  color: var(--swn-action-color, #fff) !important;
+  background: var(--swn-action-background-color, #50c177) !important;
+  border-color: var(--swn-action-border-color, #50c177) !important;
   opacity:1;
-  &:hover:not(:disabled) { color:#fff!important; background:#111!important; border-color:#111!important; }
+  &:hover:not(:disabled) { color: var(--swn-action-color, #fff) !important; background: var(--swn-action-background-color, #111) !important; border-color: var(--swn-action-border-color, #111) !important; }
 }
 @media (width < 768px) {
   #app #main-content .sw-forms-island .inquiry-form button[data-form-submit] { width:100%; }

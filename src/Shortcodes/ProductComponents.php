@@ -39,6 +39,10 @@ final class ProductComponents
         $baseKey = is_string($atts['key']) && preg_match('/\A[a-z0-9_-]{1,40}\z/D', $atts['key'])
             ? $atts['key'] : str_replace('superworld_', '', $tag);
         $atts['show_dimensions'] = $tag === 'superworld_product_series' && ($atts['show_dimensions'] ?? 'no') === 'yes' ? 'yes' : 'no';
+        // Structured input from the widget only. Preserve the public shortcode attributes.
+        if (is_array($attributes) && is_array($attributes['button_labels'] ?? null) && $attributes['button_labels']) {
+            $atts['button_labels'] = $attributes['button_labels'];
+        }
         return $this->renderInstance($atts, ComponentKeys::allocate($baseKey));
     }
 
@@ -78,6 +82,7 @@ final class ProductComponents
                 'catalogKey' => $catalogKey, 'catalogQueryKey' => 'swc_' . $catalogKey . '_path',
                 'categoryMedia' => self::categoryMedia($path), 'managedCategoryMedia' => AssetUrl::managedConnection(),
                 'seriesPaths' => array_values($seriesPaths),
+                ...(!empty($atts['button_labels']) ? ['buttonLabels'=>$atts['button_labels']] : []),
                 'section' => in_array($atts['section'] ?? 'all', ['all', 'overview', 'dimensions', 'summary', 'table'], true) ? ($atts['section'] ?? 'all') : 'all',
                 'showDimensions' => ($atts['show_dimensions'] ?? 'no') === 'yes',
                 'assets' => plugin_dir_url(SUPERWORLD_CORE_FILE) . 'assets/reference/',

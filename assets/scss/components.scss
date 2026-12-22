@@ -173,7 +173,7 @@
 
     button.a4k-primary:not(:hover) {
         // The shared series stylesheet declares this button background as important.
-        background-color: #4c77bb !important;
+        background-color: var(--swn-action-background-color, #4c77bb) !important;
         color: #fff;
     }
 
@@ -315,7 +315,7 @@
         @media (min-width: 1025px) { grid-template-columns: minmax(0, 1fr) auto auto; }
     }
     .a4k-compare-bar a.a4k-primary:not(:hover) {
-        background-color: #4c77bb !important;
+        background-color: var(--swn-action-background-color, #4c77bb) !important;
         color: white;
     }
 

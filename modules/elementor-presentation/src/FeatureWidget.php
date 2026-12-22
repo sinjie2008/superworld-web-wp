@@ -98,7 +98,7 @@ final class FeatureWidget extends \Elementor\Widget_Base
         $urlFields = [];
         if ($isCatalog || $isSearch) { $urlFields += ['inquiry_url'=>'Inquiry page', 'catalog_url'=>'Catalog page']; }
         if ($this->nativeName === 'swc-v4-product-family') { $urlFields['family_visual'] = 'Family visual'; }
-        if ($isCart) { $urlFields += ['image_placeholder'=>'Cart image','mobile_placeholder'=>'Mobile cart image']; }
+        if ($isCart) { $urlFields += ['search_url'=>'Product search page','image_placeholder'=>'Cart image','mobile_placeholder'=>'Mobile cart image']; }
         foreach ($urlFields as $key => $label) {
             $this->add_control($key, ['label'=>$label, 'type'=>Controls_Manager::URL, 'dynamic'=>['active'=>true]]);
         }
@@ -130,10 +130,12 @@ final class FeatureWidget extends \Elementor\Widget_Base
             echo '<span hidden data-swn-catalog-labels="' . esc_attr(wp_json_encode($labels)) . '"></span>';
         }
         $attributes = ['allow_query'=>'no'];
+        $actions = ButtonControls::labels($this->nativeName, $settings);
+        if ($actions) { $attributes['button_labels'] = $actions; }
         // Search already owns a page-header slot with an h1. Retain that
         // structure while binding its text to the editable heading control.
         if ($this->nativeName === 'swc-v4-spec-search' && is_string($settings['title'] ?? null)) { $attributes['title'] = $settings['title']; }
-        $attributeKeys = ['path','key','section','variant','type','inquiry_url','catalog_url','family_visual','image_placeholder','mobile_placeholder'];
+        $attributeKeys = ['path','key','section','variant','type','inquiry_url','catalog_url','family_visual','search_url','image_placeholder','mobile_placeholder'];
         if ($this->nativeName === 'swc-v4-product-releases') { $attributeKeys[] = 'use_catalog_images'; }
         if ($this->nativeName === 'swc-v4-product-series') { $attributeKeys[] = 'show_dimensions'; }
         foreach ($attributeKeys as $key) {

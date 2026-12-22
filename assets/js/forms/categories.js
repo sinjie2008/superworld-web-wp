@@ -36,7 +36,8 @@ function categoryGroups(nodes) {
 }
 
 export class ProductCategories {
-    constructor(root, api, signal) {
+    constructor(root, api, signal, emptyLabel = 'Select product categories') {
+        this.emptyLabel = emptyLabel;
         this.root = root;
         this.api = api;
         this.signal = signal;
@@ -110,7 +111,7 @@ export class ProductCategories {
             if (detail) detail.hidden = !checkbox.checked;
             if (input) input.disabled = !checkbox.checked;
         }
-        this.summary.textContent = !selected.length ? 'Select product categories' : selected.length <= 2 ? selected.join(', ') : `${selected.length} product categories selected`;
+        this.summary.textContent = !selected.length ? this.emptyLabel : selected.length <= 2 ? selected.join(', ') : `${selected.length} product categories selected`;
         const other = Boolean(this.options.querySelector('[data-support-category-other]:checked'));
         this.otherField.hidden = !other;
         this.otherInput.disabled = !other;

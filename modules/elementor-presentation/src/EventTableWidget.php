@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace Superworld\ElementorNative;
 
 use Elementor\Controls_Manager;
+use Superworld\Core\Forms\EventAppointment;
 
 /** A native query-backed event table with editable columns and action labels. */
 final class EventTableWidget extends \Elementor\Widget_Base
@@ -89,7 +90,9 @@ final class EventTableWidget extends \Elementor\Widget_Base
             }else{
                 echo '<span class="button" aria-disabled="true" title="'.esc_attr($s['website_unavailable_label']).'">'.esc_html($s['website_button_label']).'</span>';
             }
-            echo '</td><td data-label="'.esc_attr($s['action_label']).'"><a class="button" href="'.esc_url(get_permalink($id)).'">'.esc_html($s['details_button_label']).'</a><a class="news-event-appointment" href="'.esc_url($s['appointment_url']['url']).'">'.esc_html($s['button_label']).'</a></td></tr>';
+            $appointment = EventAppointment::url($id, $s['appointment_url']['url'] ?? '');
+            $expoUrl = \Superworld\Core\Website\Editorial::expoPageUrl($id);
+            echo '</td><td data-label="'.esc_attr($s['action_label']).'">'.($expoUrl!==''?'<a class="button" href="'.esc_url($expoUrl).'" target="_blank" rel="noopener noreferrer">'.esc_html($s['details_button_label']).'</a>':'<span class="button" aria-disabled="true" title="'.esc_attr__('Our Expo Page URL has not been provided.','superworld-core').'">'.esc_html($s['details_button_label']).'</span>').'<a class="news-event-appointment" href="'.esc_url($appointment).'">'.esc_html($s['button_label']).'</a></td></tr>';
         }
         echo '</tbody></table></div></section>';
         }

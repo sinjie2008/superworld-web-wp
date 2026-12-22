@@ -834,15 +834,15 @@ body {
 :where(#app) .link-arrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--swn-more-gap, 8px);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 :where(#app) .link-arrow::after {
   content: "";
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: var(--swn-more-size, 8px);
+  height: var(--swn-more-size, 8px);
   margin-left: 2px;
   border-top: 2px solid currentColor;
   border-right: 2px solid currentColor;
@@ -2016,15 +2016,15 @@ body {
 :where(#app) .certification-download::after, :where(#app) .certification-view-more::after, :where(#app) .home-news-more::after, :where(#app) .home-news-view-more::after {
   content: "";
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: var(--swn-more-size, 9px);
+  height: var(--swn-more-size, 9px);
   border-right: 1px solid currentColor;
   border-top: 1px solid currentColor;
   transform: rotate(45deg);
 }
 :where(#app) .certification-view-more, :where(#app) .home-news-view-more {
   font-size: 14px;
-  gap: 26px;
+  gap: var(--swn-more-gap, 26px);
 }
 :where(#app) .home-news-card {
   min-height: 360px;
@@ -7957,12 +7957,12 @@ body {
   padding-inline-end: 50px;
 }
 :where(#app) .a4k-primary {
-  background: #111 !important;
-  color: #fff !important;
+  background: var(--swn-action-background-color, #111) !important;
+  color: var(--swn-action-color, #fff) !important;
 }
 :where(#app) .a4k-primary:hover {
-  background: #fff !important;
-  color: #111 !important;
+  background: var(--swn-action-background-color, #fff) !important;
+  color: var(--swn-action-color, #111) !important;
 }
 :where(#app) :is(.a4k-page, [data-a4k-product-table]) button:disabled {
   opacity: 0.35;
@@ -12418,8 +12418,8 @@ body {
 :where(#app) .link-arrow::after {
   content: "";
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: var(--swn-more-size, 8px);
+  height: var(--swn-more-size, 8px);
   border-right: 2px solid currentColor;
   border-top: 2px solid currentColor;
   transform: rotate(45deg);

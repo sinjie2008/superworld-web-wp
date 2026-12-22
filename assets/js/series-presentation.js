@@ -150,7 +150,7 @@ function bindCompliance(main, fields) {
     grid.hidden = items.length === 1;
 }
 
-function bindDownloads(main, detail, fields, summary) {
+function bindDownloads(main, detail, fields, summary, labels) {
     const sheet = pdfMediaAsset(detail, 'series_product_spec') || pdfMediaAsset(summary, 'series_product_spec');
     const card = main.querySelector('.a4k-product-card');
     const top = card?.querySelector('a.button');
@@ -161,7 +161,7 @@ function bindDownloads(main, detail, fields, summary) {
     cta?.querySelectorAll('span.button, [data-series-spec]').forEach(item => item.remove());
     if (top) top.hidden = !sheet;
     if (sheet) {
-        const action = node('a', 'Download Spec', 'button');
+        const action = node('a', labels.spec || 'Download Spec', 'button');
         action.dataset.seriesSpec = '';
         cta?.lastElementChild?.append(action);
         for (const link of [top, action]) {
@@ -170,7 +170,7 @@ function bindDownloads(main, detail, fields, summary) {
             link.download = sheet.filename;
             const description = meaningful(fields.get('download_datasheet_description')?.value);
             if (description) link.title = description;
-            if (link === top) link.textContent = 'Download Datasheet';
+            if (link === top) link.textContent = labels.datasheet || 'Download Datasheet';
         }
     }
     const panel = main.querySelector('#downloads');
@@ -186,7 +186,7 @@ function bindDownloads(main, detail, fields, summary) {
         const title = {download_brochure_pdf:'Product Brochure PDF', download_application_note_pdf:'Application Note PDF'}[key]
             || meaningful(fields.get(key)?.label) || 'Technical Document PDF';
         const item = node('article');
-        const link = node('a', 'Download PDF', 'button');
+        const link = node('a', labels.document || 'Download PDF', 'button');
         link.href = file.url;
         link.download = file.filename;
         item.append(node('h3', title), link);
@@ -198,7 +198,7 @@ function bindDownloads(main, detail, fields, summary) {
         panel.querySelector('h2').textContent = 'Downloads';
         const nav = main.querySelector('.a4k-section-nav');
         if (nav && !nav.querySelector('[data-a4k-section="downloads"]')) {
-            const button = node('button', 'Downloads');
+            const button = node('button', labels.downloads || 'Downloads');
             button.type = 'button';
             button.dataset.a4kSection = 'downloads';
             nav.insertBefore(button, nav.querySelector('[data-a4k-section="enquiry"]'));
@@ -325,7 +325,7 @@ function bindPanel(article, fields, detail, signal, refresh) {
     article.append(list);
 }
 
-export function bindSeriesPresentation(main, detail, summary, signal) {
+export function bindSeriesPresentation(main, detail, summary, signal, labels = {}) {
     const fields = new Map((detail.metadata || []).filter(field => field?.key && field.public !== false && field.type !== 'file')
         .map(field => [field.key, field]));
     const refresh = () => {
@@ -339,7 +339,7 @@ export function bindSeriesPresentation(main, detail, summary, signal) {
     };
     bindSummary(main, summary, fields);
     bindCompliance(main, fields);
-    bindDownloads(main, detail, fields, summary);
+    bindDownloads(main, detail, fields, summary, labels);
     bindCurves(main, detail, fields, signal, refresh);
     for (const article of main.querySelectorAll('article[data-swn-series-keys]')) {
         bindPanel(article, fields, detail, signal, refresh);

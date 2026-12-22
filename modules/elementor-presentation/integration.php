@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Superworld\ElementorNative;
 
+use Superworld\Core\Forms\EventAppointment;
+
 defined('ABSPATH') || exit;
 Preview::register();
 Styles::register();
 DocumentView::register();
 LoopPresentation::register();
 SiteNavigation::register(__FILE__);
+ButtonControls::register();
 add_action('template_redirect',[NewsNavigation::class,'redirectLegacy'],0);
 add_filter('request',static function(array $vars):array {
     if (NewsNavigation::path()==='/calendar') unset($vars['year']);
@@ -185,6 +188,22 @@ add_action('wp_enqueue_scripts', static function(): void {
 add_action('elementor/widgets/register', static function($manager): void {
     $manager->register(new EditorialNavigationWidget());
 });
+
+// The single-event CTA is an Elementor atomic link, outside the calendar widget.
+add_filter('elementor/frontend/the_content', static function (string $html): string {
+    if (!is_singular('sw_event') || !str_contains($html, 'event-detail-page')) return $html;
+    $tags = new \WP_HTML_Tag_Processor($html);
+    if (!$tags->next_tag(['tag_name' => 'MAIN', 'class_name' => 'event-detail-page'])) return $html;
+    while ($tags->next_tag(['tag_closers' => 'visit'])) {
+        if ($tags->is_tag_closer() && $tags->get_tag() === 'MAIN') break;
+        if ($tags->is_tag_closer() || $tags->get_tag() !== 'A') continue;
+        $href = $tags->get_attribute('href');
+        if (!is_string($href) || !str_contains($href, '?')) continue;
+        $url = EventAppointment::url(get_queried_object_id(), $href, detailLink: true);
+        if ($url !== $href) $tags->set_attribute('href', $url);
+    }
+    return $tags->get_updated_html();
+}, 99);
 
 /* Unified News adjacent article pages use the same canonical URLs as the numbered links. */
 add_filter('elementor/frontend/the_content', static function(string $html): string {

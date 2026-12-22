@@ -87,6 +87,7 @@ final class LocationCardsWidget extends \Elementor\Widget_Base
     protected function render(): void
     {
         $s = $this->get_settings_for_display();
+        $actionLabels = ButtonControls::labels($this->get_name(), $s);
         $support = ($s['presentation'] ?? 'directory') === 'support';
         echo '<div class="swn-location-list ' . ($support?'support-location-grid':'location-grid') . '"';
         if (!empty($s['list_id'])) { echo ' id="' . esc_attr($s['list_id']) . '"'; }
@@ -109,7 +110,7 @@ final class LocationCardsWidget extends \Elementor\Widget_Base
                     if (empty($row[$key]['url'])) { continue; }
                     $attribute = $key . '-' . $index;
                     $this->add_link_attributes($attribute, $row[$key]);
-                    echo '<p><a ' . $this->get_render_attribute_string($attribute) . '>' . esc_html($label) . '</a></p>';
+                    echo '<p><a ' . $this->get_render_attribute_string($attribute) . '>' . esc_html($actionLabels[$key] ?? $label) . '</a></p>';
                 }
             }
             echo '</article>';

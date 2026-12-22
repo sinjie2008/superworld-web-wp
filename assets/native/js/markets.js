@@ -22,7 +22,7 @@
         const syncAll = () => {
             const open = cards.length > 0 && cards.every((card) => card.classList.contains('is-open'));
             if (allButton) {
-                allButton.textContent = open ? 'Collapse All' : 'View All';
+                allButton.textContent = open ? (allButton.dataset.collapseLabel || 'Collapse All') : (allButton.dataset.expandLabel || 'View All');
                 allButton.setAttribute('aria-expanded', String(open));
             }
         };

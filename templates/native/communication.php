@@ -10,6 +10,8 @@ $seriesRows = is_array($settings['series'] ?? null) ? $settings['series'] : [];
 $hotspots = is_array($settings['hotspots'] ?? null) ? $settings['hotspots'] : [];
 $rootId = 'swc-comm-' . sanitize_html_class($this->get_id());
 $liveRules = [];
+$searchAction = $this->action_label($settings, 'search');
+$supportAction = $this->action_label($settings, 'support');
 foreach ($settings['catalog_family_rules'] ?? [] as $rule) {
     $label = trim((string) ($rule['label'] ?? ''));
     $category = trim((string) ($rule['category'] ?? ''));
@@ -87,7 +89,10 @@ $this->open_root();
 <div class="container">
     <?php $this->render_heading($settings, true); ?>
     <div class="communication-explorer" id="superworld_electronics_applications_communication_find_the_right_series_by_communication_system" data-communication-explorer
-        <?php if ($liveRules) : ?>data-sw-application-rules="<?php echo esc_attr(wp_json_encode($liveRules)); ?>"<?php endif; ?>>
+        <?php
+        if ($searchAction !== '') { echo 'data-swn-search-label="' . esc_attr($searchAction) . '" '; }
+        if ($supportAction !== '') { echo 'data-swn-support-label="' . esc_attr($supportAction) . '" '; }
+        if ($liveRules) : ?>data-sw-application-rules="<?php echo esc_attr(wp_json_encode($liveRules)); ?>"<?php endif; ?>>
         <div class="system-tabs-nav" role="tablist" aria-label="Communication systems">
             <?php foreach ($systems as $index => $system) :
                 if (!is_array($system)) { continue; }
@@ -138,7 +143,7 @@ $this->open_root();
                 </div>
                 <?php endif; ?>
                 <div class="accordion-toolbar">
-                    <button class="system-action-btn" type="button" data-show-all>Show All</button><button class="system-action-btn is-outline" type="button" data-collapse-all>Collapse All</button>
+                    <button class="system-action-btn" type="button" data-show-all><?php echo esc_html($this->action_label($settings, 'expand', 'Show All')); ?></button><button class="system-action-btn is-outline" type="button" data-collapse-all><?php echo esc_html($this->action_label($settings, 'collapse', 'Collapse All')); ?></button>
                 </div>
                 <div class="subapp-list">
                     <?php $appIds = []; foreach ($systemApps as $appIndex => $app) :
@@ -162,8 +167,8 @@ $this->open_root();
                                     <span class="subapp-desc"><?php echo esc_html($appDescription); ?></span>
                                 </button>
                                 <div class="subapp-actions">
-                                    <?php if ($liveRules) : ?><a class="system-action-btn bundle-btn" aria-disabled="true">View Bundle</a>
-                                    <?php elseif (!empty($appLink['url'])) : ?><a class="system-action-btn bundle-btn" <?php echo $this->link_attributes($appLink); ?>>View Bundle</a><?php else : ?><span class="system-action-btn bundle-btn" aria-disabled="true">View Bundle</span><?php endif; ?>
+                                    <?php if ($liveRules) : ?><a class="system-action-btn bundle-btn" aria-disabled="true"><?php echo esc_html($this->action_label($settings, 'bundle', 'View Bundle')); ?></a>
+                                    <?php elseif (!empty($appLink['url'])) : ?><a class="system-action-btn bundle-btn" <?php echo $this->link_attributes($appLink); ?>><?php echo esc_html($this->action_label($settings, 'bundle', 'View Bundle')); ?></a><?php else : ?><span class="system-action-btn bundle-btn" aria-disabled="true"><?php echo esc_html($this->action_label($settings, 'bundle', 'View Bundle')); ?></span><?php endif; ?>
                                     <button class="accordion-icon" type="button" aria-label="Toggle <?php echo esc_attr($appTitle); ?>" aria-expanded="<?php echo $appIndex === 0 ? 'true' : 'false'; ?>" aria-controls="<?php echo esc_attr($cardId . '-panel'); ?>"><?php echo $appIndex === 0 ? '−' : '+'; ?></button>
                                 </div>
                             </div>
@@ -207,7 +212,7 @@ $this->open_root();
                                                         ?>
                                                         <div class="series-detail" id="<?php echo esc_attr($chipId); ?>" data-series-detail hidden>
                                                             <strong>Dimensions Range : LWH(mm)</strong><span><?php echo esc_html($dimensions); ?></span>
-                                                            <?php if ($searchUrl !== '') : ?><a <?php echo $this->link_attributes($search); ?>>Search compatible products</a><?php endif; ?>
+                                                            <?php if ($searchUrl !== '') : ?><a <?php echo $this->link_attributes($search); ?>><?php echo esc_html($searchAction !== '' ? $searchAction : 'Search compatible products'); ?></a><?php endif; ?>
                                                         </div>
                                                 <?php endforeach; ?>
                                             </div>

@@ -7,12 +7,18 @@
     if (mounted.has(main)) return;
     const nav = main.querySelector('.a4k-section-nav');
     const wrap = main.querySelector('.a4k-section-nav-wrap');
+    const enquiryLabel = () => {
+      const island = main.querySelector('.elementor-widget-swc-v4-product-series [data-sw-component]');
+      try { return JSON.parse(island?.dataset.config || '{}').buttonLabels?.enquiry || 'Enquiry'; }
+      catch { return 'Enquiry'; }
+    };
+    let enquiry;
     if (nav && main.matches('.swn-catalog-presentation') && main.querySelector('#enquiry')
         && !nav.querySelector('[data-a4k-section="enquiry"]')) {
-      const enquiry = document.createElement('button');
+      enquiry = document.createElement('button');
       enquiry.type = 'button';
       enquiry.dataset.a4kSection = 'enquiry';
-      enquiry.textContent = 'Enquiry';
+      enquiry.textContent = enquiryLabel();
       nav.append(enquiry);
     }
     const buttons = [...main.querySelectorAll('[data-a4k-section]')];
@@ -67,6 +73,10 @@
     }, options);
     nav.addEventListener('focusin', event => center(event.target.closest('[data-a4k-section]')), options);
     const refresh = () => {
+      if (enquiry) {
+        const label = enquiryLabel();
+        if (enquiry.textContent !== label) enquiry.textContent = label;
+      }
       buttons.splice(0, buttons.length, ...nav.querySelectorAll('[data-a4k-section]'));
       buttons.forEach(button => { button.hidden = !sectionFor(button.dataset.a4kSection); });
       if (!sectionFor(active)) activate('overview');

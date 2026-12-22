@@ -206,7 +206,7 @@
             const name = labelOf(chip);
             const support = panelRules(name)?.support;
             const output = decorateDetail(detail, support ? 'Catalog dimensions unavailable' : 'Loading dimensions…',
-                support ? config.support : null, 'Technical Support');
+                support ? config.support : null, row.closest('[data-swn-support-label]')?.dataset.swnSupportLabel || 'Technical Support');
             setPhoto(row, []);
             if (support) return;
             const stillActive = () => row.isConnected && active.get(row) === chip;
@@ -215,7 +215,8 @@
                 const sets = await rowsFor(name, selection);
                 if (!stillActive()) return;
                 const range = sets.length === selection.length ? dimensionRange(sets) : null;
-                decorateDetail(detail, range || 'Catalog dimensions unavailable', link);
+                decorateDetail(detail, range || 'Catalog dimensions unavailable', link,
+                    row.closest('[data-swn-search-label]')?.dataset.swnSearchLabel);
                 setPhoto(row, sets, true);
             }).catch(() => {
                 if (stillActive()) output.textContent = 'Catalog dimensions unavailable';

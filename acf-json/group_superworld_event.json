@@ -41,6 +41,7 @@
     {"key":"field_superworld_event_booth","label":"Booth","name":"event_booth","type":"text","required":0,"conditional_logic":0},
     {"key":"field_superworld_event_address","label":"Address","name":"event_address","type":"textarea","required":0,"conditional_logic":0,"rows":3,"new_lines":"br"},
     {"key":"field_superworld_event_registration_url","label":"Registration URL","name":"event_registration_url","type":"url","required":0,"conditional_logic":0},
+    {"key":"field_superworld_event_expo_page_url","label":"Our Expo Page URL","name":"event_expo_page_url","type":"url","instructions":"Enter the external exhibitor-specific profile or trade show page for Superworld. Leave empty until available.","required":0,"conditional_logic":0},
     {"key":"field_superworld_event_status","label":"Event status","name":"event_status","type":"select","required":0,"conditional_logic":0,"choices":{"upcoming":"Upcoming","ongoing":"Ongoing","completed":"Completed","cancelled":"Cancelled"},"default_value":"upcoming","ui":1,"return_format":"value"},
     {"key":"field_superworld_event_gallery","label":"Event gallery","name":"event_gallery","type":"gallery","required":0,"conditional_logic":0,"return_format":"id","preview_size":"medium","insert":"append","library":"all","min":0,"max":0,"mime_types":""}
   ],

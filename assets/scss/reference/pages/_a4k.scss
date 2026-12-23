@@ -360,13 +360,13 @@
     }
 
     &-primary {
-      background: var(--swn-action-background-color, #111) !important;
+      background: var(--swn-action-background-color, #4077BE) !important;
       color: var(--swn-action-color, #fff) !important
     }
 
-    &-primary:hover {
-      background: var(--swn-action-background-color, #fff) !important;
-      color: var(--swn-action-color, #111) !important
+    &-primary:not(:disabled,[aria-disabled="true"]):hover {
+      background: var(--swn-action-background-color, #3566A5) !important;
+      color: var(--swn-action-color, #fff) !important
     }
   }
 

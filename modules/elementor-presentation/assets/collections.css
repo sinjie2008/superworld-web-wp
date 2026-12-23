@@ -189,7 +189,7 @@
     opacity:.4; cursor:default; text-decoration:none;
 }
 :is(.swn-collection:not(.swn-collection--hero) .swn-collection-controls > :is([data-swn-prev],[data-swn-next]), .swn-home-news-loop.elementor-element > .elementor-swiper-button, .swc-ew-milestones__controls > button:is([data-prev],[data-next]), .news-detail-page .carousel-controls > button:is([data-prev],[data-next]), .support-location-controls > button:is([data-support-location-prev],[data-support-location-next])):not(:disabled,[aria-disabled="true"],.swiper-button-disabled):hover {
-    color:#111; background:transparent; text-decoration:underline; text-underline-offset:4px;
+    color:var(--swn-action-color,#fff); background:var(--swn-action-background-color,#3EC272); text-decoration:none;
 }
 :is(.swn-collection:not(.swn-collection--hero) .swn-collection-controls > :is([data-swn-prev],[data-swn-next]), .swn-home-news-loop.elementor-element > .elementor-swiper-button, .swc-ew-milestones__controls > button:is([data-prev],[data-next]), .news-detail-page .carousel-controls > button:is([data-prev],[data-next]), .support-location-controls > button:is([data-support-location-prev],[data-support-location-next])):focus-visible {
     outline:2px solid currentColor; outline-offset:2px;

@@ -271,7 +271,7 @@ export class CatalogComponent {
             const icons = (family.children || []).filter(child => child.type === 'category').map(category =>
                 `<a class="family-icon" data-swc-path="${escapeHtml(family.path)}" data-swc-target="${category.id}" href="${escapeHtml(this.link(family.path,category.id))}">${this.image(category)}<span>${escapeHtml(category.name)}</span></a>`).join('');
             const heading = liveBanners
-                ? `<div class="section-heading center"><h2>${this.pathLink(family)}</h2><p data-swc-family-intro hidden></p><p data-catalog-series-count>${countSeries(family)} current series</p></div><div class="ph tall image-cover product-family-visual" data-swc-family-banner hidden><picture><img width="1320" height="420" loading="lazy" alt=""></picture></div>`
+                ? `<div class="section-heading center"><h2>${this.pathLink(family)}<span class="product-heading-hint" aria-hidden="true">Click Me</span></h2><p data-swc-family-intro hidden></p><p data-catalog-series-count>${countSeries(family)} current series</p></div><div class="ph tall image-cover product-family-visual" data-swc-family-banner hidden><picture><img width="1320" height="420" loading="lazy" alt=""></picture></div>`
                 : this.config.familyVisual
                     ? `<div class="section-heading center"><h2>${title}</h2><p>${countSeries(family)} current series</p></div><div class="ph tall image-cover product-family-visual"><img src="${escapeHtml(this.config.familyVisual)}" width="1320" height="420" alt="${title} product family"></div>`
                     : `<div class="section-heading"><div><h2>${title}</h2><p>${countSeries(family)} current series</p></div></div>`;

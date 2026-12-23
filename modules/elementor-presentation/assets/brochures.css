@@ -1,5 +1,5 @@
 
-.swn-brochures-page {background:#f4f6f9;color:#111;--swn-brochure-green:#50c177;--swn-brochure-blue:#005fef;font-family:Inter,Arial,sans-serif;}
+.swn-brochures-page {background:#f4f6f9;color:#111;--swn-brochure-green:#3EC272;--swn-brochure-blue:#4077BE;font-family:Inter,Arial,sans-serif;}
 .swn-brochures-page>.e-con-inner {padding:56px 0 76px;}
 .swn-brochures-page .swn-brochure-head {font-family:Poppins,Arial,sans-serif;}
 .swn-brochures-page .swn-brochure-grid,.swn-brochures-page .swn-brochure-grid>.e-con-inner {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:stretch;padding:0;}
@@ -16,9 +16,9 @@
 .swn-brochure-actions {margin-top:auto;padding-top:4px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
 .swn-brochure-actions a {box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;text-align:center;font:600 13px/1.25 Poppins,Arial,sans-serif;border:1px solid transparent;border-radius:0;text-decoration:none;}
 .swn-brochure-actions .swn-brochure-primary {background:var(--swn-brochure-green);color:#fff;}
-.swn-brochure-actions .swn-brochure-primary:hover {background:#308e54;color:#fff;}
+.swn-brochure-actions .swn-brochure-primary:hover {background:#32A961;color:#fff;}
 .swn-brochure-actions .swn-brochure-secondary {border-color:var(--swn-brochure-blue);color:var(--swn-brochure-blue);background:#fff;}
-.swn-brochure-actions .swn-brochure-secondary:hover {background:#edf5ff;}
+.swn-brochure-actions .swn-brochure-secondary:hover {background:#4077BE;color:#fff;}
 .swn-brochure-card :focus-visible,.swn-brochure-dialog :focus-visible {outline:2px solid #005fef;outline-offset:2px;}
 .swn-brochure-dialog:not([open]),.swn-brochure-dialog [hidden] {display:none!important;}
 .swn-brochure-dialog {width:min(1100px,96vw);height:min(850px,93dvh);max-width:none;max-height:none;padding:0;border:1px solid #1d2430;border-radius:0;background:#fff;color:#111;overflow:hidden;font:400 14px/1.3 Inter,Arial,sans-serif;}
@@ -31,8 +31,8 @@
 .swn-pdf-tools {flex-wrap:wrap;}
 .swn-pdf-header button,.swn-pdf-tools :is(button,a) {display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:5px 9px;border:1px solid #c5d1df;border-radius:0;background:#fff;color:#172b40;text-decoration:none;font:500 13px/1.2 Inter,Arial,sans-serif;}
 .swn-pdf-tools button:disabled {opacity:.45;}
-.swn-pdf-tools button:not(:disabled):hover,.swn-pdf-header button:hover {background:#e9f1fb;}
-.swn-pdf-tools a {background:#50c177;color:#fff;border-color:#50c177;}
+.swn-pdf-tools button:not(:disabled):hover,.swn-pdf-header button:hover {background:#3EC272;color:#fff;}
+.swn-pdf-tools a {background:#3EC272;color:#fff;border-color:#3EC272;}
 .swn-pdf-tools output {min-width:44px;text-align:center;font-variant-numeric:tabular-nums;}
 .swn-pdf-status:not([hidden]) {display:grid;place-items:center;text-align:center;min-height:76px;margin:0;padding:16px;}
 .swn-pdf-status:not([hidden]):has(+.swn-pdf-scroll[hidden]) {flex:1;}

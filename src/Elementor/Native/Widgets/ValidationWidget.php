@@ -52,7 +52,7 @@ final class ValidationWidget extends BaseWidget
         $this->add_control('tab_active_color', [
             'label' => __('Selected background', 'superworld-core'),
             'type' => Controls_Manager::COLOR,
-            'selectors' => [$tab . '[aria-selected="true"]' => 'background-color: {{VALUE}};'],
+            'selectors' => [$tab . ':is([aria-selected="true"],:hover):not(:disabled)' => 'background-color: {{VALUE}};'],
         ]);
         $this->add_control('tab_text_color', [
             'label' => __('Text color', 'superworld-core'),

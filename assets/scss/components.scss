@@ -112,6 +112,18 @@
 }
 
 .swn-catalog-presentation .product-group-page {
+    .section-heading h2:has(.product-heading-hint) {
+        position: relative;
+        width: fit-content;
+        max-width: 100%;
+        margin-inline: auto;
+    }
+
+    .product-heading-hint {
+        left: auto;
+        right: 0;
+    }
+
     .anchor-nav .anchor-nav-track a:is(.is-active, [aria-current="location"]) {
         color: #fff;
         background-color: #50c177;
@@ -148,7 +160,7 @@
     }
 
     .table-wrap tbody td:last-child a.button:not(:hover) {
-        background-color: #50c177;
+        background-color: #3EC272;
         color: #fff;
     }
 }
@@ -167,13 +179,13 @@
     .a4k-section-nav button:is(.is-active, [aria-current="location"]),
     [data-a4k-search-action]:not(:hover),
     .a4k-table-wrap td[data-label="Download"] a.button:not(:hover) {
-        background-color: #50c177;
+        background-color: #3EC272;
         color: #fff;
     }
 
     button.a4k-primary:not(:hover) {
         // The shared series stylesheet declares this button background as important.
-        background-color: var(--swn-action-background-color, #4c77bb) !important;
+        background-color: var(--swn-action-background-color, #4077BE) !important;
         color: #fff;
     }
 
@@ -196,7 +208,7 @@
         background-color: transparent;
 
         &:hover:not(:disabled) {
-            background-color: #111;
+            background-color: #3EC272;
             color: #fff;
         }
     }
@@ -315,7 +327,7 @@
         @media (min-width: 1025px) { grid-template-columns: minmax(0, 1fr) auto auto; }
     }
     .a4k-compare-bar a.a4k-primary:not(:hover) {
-        background-color: var(--swn-action-background-color, #4c77bb) !important;
+        background-color: var(--swn-action-background-color, #4077BE) !important;
         color: white;
     }
 
@@ -372,11 +384,12 @@
         color: #111;
         :is(h2,p) { color: #111; }
         a.button {
-            background-color: #50c177;
+            background-color: #3EC272;
             color: white;
             border-color: white;
             &[data-series-spec] { background-color: #4077be; }
-            &:hover { background-color: #111; }
+            &:hover { background-color: #32A961; }
+            &[data-series-spec]:hover { background-color: #3566A5; }
         }
     }
 }
@@ -384,6 +397,29 @@
 /* Keep the sticky catalog navigation aligned with the hero and content. */
 .swn-catalog-presentation .sw-api-island > .sw-api-view:is(.product-group-page, .product-family-page) > .anchor-nav {
   box-sizing: border-box;
-  width: var(--container-width);
+  width: 100%;
+  padding-inline: calc((100% - var(--container-width)) / 2);
   margin-inline: auto;
+}
+
+.sw-api-island {
+    :is(.a4k-page .a4k-table-wrap, .product-family-page .table-wrap, [data-a4k-product-table] .a4k-table-wrap) tbody tr:hover,
+    .sw-spec [data-spec-id="results-table"] tbody tr:hover {
+        background-color: #EDF4FC;
+    }
+    :is([data-a4k-search-action], .a4k-table-wrap td[data-label="Download"] a.button, .table-wrap tbody td:last-child a.button):not(:disabled,[aria-disabled="true"]):hover {
+        background-color: var(--swn-action-background-color, #32A961);
+        border-color: var(--swn-action-border-color, #32A961);
+        color: var(--swn-action-color, #fff);
+    }
+    .a4k-section-nav button:is(:hover,.is-active,[aria-current="location"]):not(:disabled,[aria-disabled="true"]) {
+        background-color: var(--swn-action-background-color, #3EC272);
+        color: var(--swn-action-color, #fff);
+        text-decoration: none;
+    }
+}
+
+.swn-catalog-presentation:is(.a4k-page,.product-family-page) :is(.a4k-table-wrap,.table-wrap) tbody tr:hover,
+.swn-catalog-presentation .product-family-page .table-wrap tbody tr:hover {
+    background-color: #EDF4FC;
 }

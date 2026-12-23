@@ -11,10 +11,11 @@
     const sourceMarkup = originals.map((item) => item.outerHTML);
     track.innerHTML = [...sourceMarkup, ...sourceMarkup, ...sourceMarkup].join('');
     const items = [...track.querySelectorAll('.swc-ew-milestones__item')];
-    let active = count + Math.floor(count / 2);
+    let active = count;
     let timer = 0;
     let lock = 0;
     let pointer = null;
+    let inView = false;
     const interval = Math.max(1500, Number(timeline.dataset.interval) || 4500);
     const logicalIndex = (index) => ((index % count) + count) % count;
     const position = (animate = true) => {
@@ -29,7 +30,21 @@
       if (!animate) { track.getBoundingClientRect(); requestAnimationFrame(() => { if (!root.isConnected) return; track.style.transition = ''; }); }
     };
     const stop = () => { clearInterval(timer); timer = 0; };
-    const start = () => { stop(); if (timeline.dataset.autoplay === 'yes' && count > 1) timer = window.setInterval(() => move(1), interval); };
+    const start = () => {
+      stop();
+      if (inView && !document.hidden && !pointer && timeline.dataset.autoplay === 'yes' && count > 1) timer = window.setInterval(() => move(1), interval);
+    };
+    const setInView = (visible) => {
+      if (visible === inView) return;
+      inView = visible;
+      if (inView) start(); else stop();
+    };
+    const measureInView = () => {
+      const rect = timeline.getBoundingClientRect();
+      const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+      const visibleWidth = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
+      return rect.height > 0 && rect.width > 0 && visibleHeight >= Math.min(rect.height, window.innerHeight) * 0.35 && visibleWidth > 0;
+    };
     const move = (delta) => {
       if (lock) return;
       lock = window.setTimeout(() => {
@@ -49,11 +64,20 @@
     context.on(timeline, 'pointercancel', () => { pointer = null; start(); });
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => position(false)) : null;
     observer?.observe(timeline);
-    position(false); start();
+    const visibilityObserver = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(() => setInView(measureInView()), { threshold: [0, 0.15, 0.35, 0.5, 1] }) : null;
+    visibilityObserver?.observe(timeline);
+    if (!visibilityObserver) {
+      context.on(window, 'scroll', () => setInView(measureInView()), { passive: true });
+      context.on(window, 'resize', () => setInView(measureInView()));
+    }
+    context.on(document, 'visibilitychange', () => { if (document.hidden) stop(); else if (inView) start(); });
+    position(false);
+    if (!visibilityObserver) setInView(measureInView());
     return () => {
       stop();
       if (lock) clearTimeout(lock);
       observer?.disconnect();
+      visibilityObserver?.disconnect();
       track.innerHTML = sourceMarkup.join('');
     };
   });

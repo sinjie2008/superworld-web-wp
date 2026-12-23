@@ -53,9 +53,10 @@ $scope_prefix: ".sw-api-island .sw-spec" !default;
     margin-bottom: 0;
   }
 
-  button:hover {
-    color: inherit;
-    background: #fff;
+  button:where(:not(:disabled,[aria-disabled="true"])):hover {
+    color: #4077BE;
+    border-color: #4077BE;
+    background: #EDF4FC;
   }
 
   :root {
@@ -320,8 +321,8 @@ $scope_prefix: ".sw-api-island .sw-spec" !default;
     }
 
     &-search-action:hover {
-      color: #111;
-      background: #f3f3f3;
+      color: #4077BE;
+      background: #EDF4FC;
     }
 
     &-search-action::before {
@@ -564,7 +565,7 @@ $scope_prefix: ".sw-api-island .sw-spec" !default;
     }
 
     & tbody tr:hover {
-      background: rgba(13, 110, 253, 0.07);
+      background: #EDF4FC;
     }
 
     & tbody tr.is-selected {
@@ -950,7 +951,7 @@ $scope_prefix: ".sw-api-island .sw-spec" !default;
     align-items: center;
   }
 
-  [data-spec-id="results-table"] tbody tr:hover,[data-spec-id="results-table"] tbody tr.is-selected {
+  [data-spec-id="results-table"] tbody tr.is-selected {
     background: #f3f3f3;
   }
 
@@ -1405,28 +1406,28 @@ $scope_prefix: ".sw-api-island .sw-spec" !default;
 
   [data-spec-id="clear-filters"],
   [data-spec-id="table-search-submit"] {
-    background-color: var(--color-green-surface, #50c177);
-    border-color: var(--color-green-surface, #50c177);
+    background-color: #3EC272;
+    border-color: #3EC272;
     color: var(--color-on-green, #fff);
   }
 
-  [data-spec-id="clear-filters"]:hover,
-  [data-spec-id="table-search-submit"]:hover {
-    background-color: #fff;
-    border-color: #50c177;
-    color: inherit;
+  [data-spec-id="clear-filters"]:not(:disabled):hover,
+  [data-spec-id="table-search-submit"]:not(:disabled):hover {
+    background-color: #EDF4FC;
+    border-color: #4077BE;
+    color: #4077BE;
   }
 
   [data-spec-id="inquiry-button"]:not(:disabled) {
-    background-color: #4c77bb;
-    border-color: #4c77bb;
+    background-color: #4077BE;
+    border-color: #4077BE;
     color: #fff;
   }
 
   [data-spec-id="inquiry-button"]:not(:disabled):hover {
-    background-color: #fff;
-    border-color: #4c77bb;
-    color: inherit;
+    background-color: #3566A5;
+    border-color: #3566A5;
+    color: #fff;
   }
 
   [data-spec-id="inquiry-button"]:disabled {
@@ -1436,12 +1437,27 @@ $scope_prefix: ".sw-api-island .sw-spec" !default;
   }
 
   [data-spec-id="results-table"] thead tr:first-child th {
-    background-color: #4c77bb;
+    background-color: #4077BE;
     border-color: currentColor;
     color: #fff;
     @media (min-width: 1025px) {
       border-color: #111;
     }
+  }
+
+  [data-spec-id="results-table"] thead th:has(.sort-button:hover) {
+    background-color: #3566A5;
+    color: #fff;
+  }
+
+  [data-spec-id="results-table"] thead .sort-button,
+  [data-spec-id="results-table"] thead .sort-button:hover {
+    background-color: transparent;
+    color: #fff;
+  }
+
+  [data-spec-id="results-table"] thead .sort-button .sort-icon {
+    color: inherit;
   }
 
   [data-spec-id="results-table"] td {
@@ -1456,21 +1472,20 @@ $scope_prefix: ".sw-api-island .sw-spec" !default;
     background-color: #f5f7fa;
   }
 
-  [data-spec-id="results-table"] tbody tr:hover,
   [data-spec-id="results-table"] tbody tr.is-selected {
     background-color: #f3f3f3;
   }
 
   [data-spec-id="results-table"] td[data-column="pdfDownload"] .btn {
-    background-color: var(--color-green-surface, #50c177);
-    border-color: var(--color-green-surface, #50c177);
+    background-color: #3EC272;
+    border-color: #3EC272;
     color: var(--color-on-green, #fff);
   }
 
   [data-spec-id="results-table"] td[data-column="pdfDownload"] .btn:hover {
-    background-color: #fff;
-    border-color: #50c177;
-    color: #111827;
+    background-color: #32A961;
+    border-color: #32A961;
+    color: #fff;
   }
 
   .results-search-field,

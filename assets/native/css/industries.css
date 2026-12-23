@@ -10,7 +10,7 @@
 .swc-ew-industries__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,1fr);height:292px;gap:18px}
 .swc-ew-industries__list--expanded{height:auto;min-height:292px;grid-template-rows:repeat(3,minmax(min-content,1fr))}
 .swc-ew-industries .swc-ew-industries__item{position:relative;display:flex;flex-direction:column;justify-content:center;width:100%;min-height:0;padding:14px 52px 12px 18px;border:1px solid var(--line);background:#fff;color:inherit;text-align:left;align-items:stretch;white-space:normal;cursor:pointer}
-.swc-ew-industries .swc-ew-industries__item:hover,.swc-ew-industries .swc-ew-industries__item.is-active{background:#f3f3f3;color:#111}
+.swc-ew-industries .swc-ew-industries__item.is-active{background:#f3f3f3;color:#111}
 .swc-ew-industries .swc-ew-industries__item.is-active{box-shadow:inset 4px 0 0 #111}
 .swc-ew-industries__copy{display:contents;overflow-wrap:anywhere;white-space:normal}
 .swc-ew-industries__copy strong{margin:0 0 2px;font-size:18px;font-weight:600;line-height:1.25}

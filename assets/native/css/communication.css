@@ -2,7 +2,7 @@
 .swc-ew-communication .communication-explorer{margin-top:38px}
 .swc-ew-communication .system-tabs-nav{display:flex;justify-content:flex-end;align-items:flex-end;gap:6px;padding-right:10px}
 .swc-ew-communication .system-tab-btn{position:relative;z-index:5;min-height:44px;padding:0 22px;border:1.5px solid var(--line);border-bottom:0;background:#fff;color:#111;font-family:"SWC Native Poppins",Poppins,Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer}
-.swc-ew-communication .system-tab-btn.active{background:#111;color:#fff}
+.swc-ew-communication .system-tab-btn:is(:hover,.active):not(:disabled){text-decoration:none;background:#3EC272;color:#fff}
 .swc-ew-communication .system-panel[hidden],.swc-ew-communication .subapp-panel[hidden]{display:none}
 .swc-ew-communication .system-hotspot-stage{position:relative;min-height:300px;margin-bottom:28px;border:1.5px solid var(--line);background:#fff}
 .swc-ew-communication .hotspot-title{position:absolute;top:20px;left:28px;z-index:2;font-family:"SWC Native Poppins",Poppins,Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
@@ -14,14 +14,15 @@
 .swc-ew-communication .hotspot-link{position:absolute;top:var(--hotspot-y);z-index:6;display:grid;width:34px;height:34px;place-items:center;border:1.5px solid var(--line);border-radius:50%;background:#fff;color:#111;font-family:"SWC Native Poppins",Poppins,Arial,sans-serif;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}
 .swc-ew-communication .hotspot-link.hotspot-left{left:var(--hotspot-x)}
 .swc-ew-communication .hotspot-link.hotspot-right{right:var(--hotspot-x)}
-.swc-ew-communication .hotspot-link:hover{background:#111;color:#fff}
+.swc-ew-communication .hotspot-link:hover{background:#3EC272;color:#fff}
 .swc-ew-communication .hotspot-caption{position:absolute;right:28px;bottom:6px;left:28px;margin:0;color:var(--muted);font-size:12px}
 .swc-ew-communication .has-system-image .hotspot-link{width:42px;height:42px;border-color:transparent;background:transparent;color:transparent}
-.swc-ew-communication .has-system-image .hotspot-link:hover,.swc-ew-communication .has-system-image .hotspot-link:focus-visible{border-color:#111;background:rgba(255,255,255,.88);color:#111}
+.swc-ew-communication .has-system-image .hotspot-link:focus-visible{border-color:#111;background:rgba(255,255,255,.88);color:#111}
 .swc-ew-communication .accordion-toolbar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:14px}
-.swc-ew-communication .system-action-btn{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:0 16px;border:1.5px solid var(--line);background:#111;color:#fff;font-family:"SWC Native Poppins",Poppins,Arial,sans-serif;font-size:13px;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer}
-.swc-ew-communication .system-action-btn:hover,.swc-ew-communication .system-action-btn.is-outline{background:#fff;color:#111}
-.swc-ew-communication .system-action-btn.is-outline:hover{background:#111;color:#fff}
+.swc-ew-communication .system-action-btn{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:0 16px;border:1.5px solid var(--line);background:#3EC272;color:#fff;font-family:"SWC Native Poppins",Poppins,Arial,sans-serif;font-size:13px;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer}
+.swc-ew-communication .system-action-btn:hover{background:#32A961;color:#fff}
+.swc-ew-communication .system-action-btn.is-outline{background:#fff;color:#4077BE;border-color:#4077BE}
+.swc-ew-communication .system-action-btn.is-outline:hover{background:#4077BE;color:#fff}
 .swc-ew-communication .subapp-list{display:grid;gap:12px}
 .swc-ew-communication .subapp-card{scroll-margin-top:150px;border:1.5px solid var(--line);background:#fff}
 .swc-ew-communication .subapp-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid #d8d8d8}
@@ -49,7 +50,8 @@
 .swc-ew-communication .component-desc{font-size:13px;line-height:1.4}
 .swc-ew-communication .series-chips{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;line-height:1.4}
 .swc-ew-communication .series-chip{display:inline-flex;min-height:44px;align-items:center;padding:0 10px;border:1px solid var(--line);background:#fff;font-family:"SWC Native Poppins",Poppins,Arial,sans-serif;font-size:13px;font-weight:600;cursor:pointer}
-.swc-ew-communication .series-chip:hover,.swc-ew-communication .series-chip:focus-visible,.swc-ew-communication .series-chip.is-active{background:#111;color:#fff}
+.swc-ew-communication .series-chip:hover{background:#3EC272;color:#fff}
+.swc-ew-communication .series-chip:focus-visible,.swc-ew-communication .series-chip.is-active{background:#111;color:#fff}
 .swc-ew-communication .series-detail{display:grid;grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:12px 14px;border:1px solid var(--line);background:#f6f6f6;font-size:12px}
 .swc-ew-communication .series-detail[hidden]{display:none}
 .swc-ew-communication .series-detail strong{font-family:"SWC Native Poppins",Poppins,Arial,sans-serif;font-size:12px}

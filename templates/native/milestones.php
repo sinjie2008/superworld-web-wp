@@ -3,7 +3,7 @@ declare(strict_types=1);
 $autoplay = is_scalar( $settings['autoplay'] ?? null ) ? (string) $settings['autoplay'] : '';
 $interval = is_numeric( $settings['interval'] ?? null ) ? (string) $settings['interval'] : '4500';
 $items = array_values( array_filter( $items, static fn ( $item ): bool => is_array( $item ) && ! empty( $item['years'] ) ) );
-$initial_index = min( 2, count( $items ) - 1 );
+$initial_index = 0;
 ?>
 <div class="container swc-ew-milestones__inner">
     <?php $this->render_heading( $settings, true ); ?>

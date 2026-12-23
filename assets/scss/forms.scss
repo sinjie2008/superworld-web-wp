@@ -205,11 +205,21 @@
   min-width:min(100%,196px);
   min-height:50px;
   color: var(--swn-action-color, #fff) !important;
-  background: var(--swn-action-background-color, #50c177) !important;
-  border-color: var(--swn-action-border-color, #50c177) !important;
+  background: var(--swn-action-background-color, #3EC272) !important;
+  border-color: var(--swn-action-border-color, #3EC272) !important;
   opacity:1;
-  &:hover:not(:disabled) { color: var(--swn-action-color, #fff) !important; background: var(--swn-action-background-color, #111) !important; border-color: var(--swn-action-border-color, #111) !important; }
+  &:hover:not(:disabled) { color: var(--swn-action-color, #fff) !important; background: var(--swn-action-background-color, #32A961) !important; border-color: var(--swn-action-border-color, #32A961) !important; }
 }
 @media (width < 768px) {
   #app #main-content .sw-forms-island .inquiry-form button[data-form-submit] { width:100%; }
+}
+
+.sw-forms-island .support-form button[data-form-submit]:not(:disabled,[aria-disabled="true"]) {
+    color: var(--swn-action-color, #fff);
+    background-color: var(--swn-action-background-color, #3EC272);
+    border-color: var(--swn-action-border-color, #3EC272);
+    &:hover {
+        background-color: var(--swn-action-background-color, #32A961);
+        border-color: var(--swn-action-border-color, #32A961);
+    }
 }

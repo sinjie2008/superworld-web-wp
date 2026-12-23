@@ -17,9 +17,9 @@
     letter-spacing: .01em;
     cursor: pointer;
 
-    &:hover {
+    &:where(:not(:disabled,[aria-disabled="true"])):hover {
       color: #fff;
-      background: #111;
+      background: var(--swn-action-background-color, #3EC272);
     }
 
     &:focus-visible {
@@ -38,7 +38,7 @@
     align-items: center;
     justify-content: center;
     min-height: var(--touch-target);
-    border: 1px solid var(--line);
+    border: 1px solid var(--swn-action-border-color, #999999);
     padding: 0 var(--space-5);
     background: #fff;
     font-family: $font-heading;
@@ -48,9 +48,10 @@
     letter-spacing: .01em;
     cursor: pointer;
 
-    &:hover {
+    &:where(:not([aria-disabled="true"],:disabled)):hover {
       color: #fff;
-      background: #111;
+      background: var(--swn-action-background-color, #3EC272);
+      border-color: var(--swn-action-border-color, #3EC272);
     }
 
     &.small {

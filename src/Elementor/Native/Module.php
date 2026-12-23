@@ -116,7 +116,7 @@ final class Module
                 ? self::VERSION . '.' . filemtime(SUPERWORLD_CORE_PATH . 'assets/native/css/home-regional.css')
                 : self::VERSION;
             wp_register_style('swc-ew-' . $name, $base . 'css/' . $name . '.css', ['swc-ew-common'], $styleVersion);
-            $scriptVersion = in_array($name, ['communication', 'home-regional'], true)
+            $scriptVersion = in_array($name, ['communication', 'home-regional', 'milestones'], true)
                 ? self::VERSION . '.' . filemtime(SUPERWORLD_CORE_PATH . 'assets/native/js/' . $name . '.js')
                 : self::VERSION;
             wp_register_script('swc-ew-' . $name, $base . 'js/' . $name . '.js', ['swc-ew-runtime'], $scriptVersion, true);

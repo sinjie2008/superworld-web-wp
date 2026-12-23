@@ -1927,10 +1927,6 @@ body {
   flex-direction: column;
   justify-content: center;
 }
-:where(#app) .industries-layout[data-industry-enhanced=true] .industry-row:hover {
-  background: #f3f3f3;
-  color: #111;
-}
 :where(#app) .industries-layout[data-industry-enhanced=true] .industry-row.is-active {
   box-shadow: inset 4px 0 0 #111;
   background: #f3f3f3;
@@ -5538,9 +5534,9 @@ body {
   padding: 0;
   background: #fff;
 }
-:where(#app) .market-state-toggle:hover {
-  background: #f1f1f1;
-  color: #111;
+:where(#app) .market-state-toggle:not(:disabled):hover {
+  background: #3EC272;
+  color: #fff;
 }
 :where(#app) .market-state-icon {
   width: 0;
@@ -5585,8 +5581,8 @@ body {
 :where(#app) .market-actions .market-toggle {
   border-right: 1px solid var(--line);
 }
-:where(#app) .market-actions .market-toggle:hover, :where(#app) .market-actions .market-more-link:hover {
-  background: #111;
+:where(#app) .market-actions .market-toggle:not(:disabled):hover, :where(#app) .market-actions .market-more-link:not([aria-disabled="true"]):hover {
+  background: #3EC272;
   color: #fff;
 }
 :where(#app) .market-search {
@@ -5861,7 +5857,7 @@ body {
   font-weight: 700;
 }
 :where(#app) #systemTabsRoot .hotspot-link:hover {
-  background: #111;
+  background: #3EC272;
   color: #fff;
 }
 :where(#app) #systemTabsRoot .hotspot-caption {
@@ -5880,7 +5876,7 @@ body {
   background: transparent;
   color: transparent;
 }
-:where(#app) #systemTabsRoot .has-system-image .hotspot-link:hover, :where(#app) #systemTabsRoot .has-system-image .hotspot-link:focus-visible {
+:where(#app) #systemTabsRoot .has-system-image .hotspot-link:focus-visible {
   border-color: #111;
   background: rgba(255, 255, 255, 0.88);
   color: #111;
@@ -7890,8 +7886,8 @@ body {
   font-size: 12px;
   font-weight: 700;
 }
-:where(#app) .a4k-section-nav button.is-active {
-  background: #111;
+:where(#app) .a4k-section-nav button:is(.is-active,:hover):not(:disabled) {
+  background: #3EC272;
   color: #fff;
 }
 :where(#app) .a4k-section {
@@ -7957,12 +7953,12 @@ body {
   padding-inline-end: 50px;
 }
 :where(#app) .a4k-primary {
-  background: var(--swn-action-background-color, #111) !important;
+  background: var(--swn-action-background-color, #4077BE) !important;
   color: var(--swn-action-color, #fff) !important;
 }
-:where(#app) .a4k-primary:hover {
-  background: var(--swn-action-background-color, #fff) !important;
-  color: var(--swn-action-color, #111) !important;
+:where(#app) .a4k-primary:not(:disabled,[aria-disabled="true"]):hover {
+  background: var(--swn-action-background-color, #3566A5) !important;
+  color: var(--swn-action-color, #fff) !important;
 }
 :where(#app) :is(.a4k-page, [data-a4k-product-table]) button:disabled {
   opacity: 0.35;

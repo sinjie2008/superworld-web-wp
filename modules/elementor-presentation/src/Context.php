@@ -384,10 +384,6 @@ final class Context
             $slot = $prefix . ($field === 'catalog-hero-mobile' ? 'mobile_' : '') . 'image_media_id';
             $source = $owner['media'][$slot] ?? '';
             $url = AssetUrl::managed($source);
-            if ($field === 'catalog-hero-mobile' && $url === '' && ($node['path'] ?? '') === 'general-products/magnetic-components') {
-                $source = $owner['media']['category_hero_image_media_id'] ?? '';
-                $url = AssetUrl::managed($source);
-            }
             return ['id' => AssetUrl::attachment($source), 'url' => $url ?: esc_url_raw($fallback, ['http', 'https']),
                 'alt' => (string) ($owner['content'][$prefix . 'image_alt'] ?? $node['name'] ?? '')];
         }

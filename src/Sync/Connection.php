@@ -100,7 +100,9 @@ final class Connection
         $report = Contract::validate($this,$forSync);
         $settings = self::settings();
         $previous = $settings['reports'][$this->environment] ?? [];
-        if (($settings['urls'][$this->environment] ?? '') === $this->url && ($previous['tree'] ?? '') === $report['tree']) {
+        // Prior sync totals are display-only. Sync expectations come from the fresh validation.
+        if (!$forSync && ($settings['urls'][$this->environment] ?? '') === $this->url
+            && ($previous['tree'] ?? '') === $report['tree']) {
             $report['counts'] += $previous['counts'];
         }
         // Save the candidate for resume, but never present deferred probes as passed.
